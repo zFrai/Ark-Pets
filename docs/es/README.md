@@ -99,7 +99,7 @@ Actualmente es compatible con Windows 7 o superior.
 > - Para cerrar una mascota, haz clic derecho sobre el personaje o sobre el icono de ArkPets en la bandeja del sistema y pulsa "Salir".
 > - Si por problemas de red no puedes descargar desde la aplicación, visita el [repositorio ArkModels](https://github.com/isHarryh/Ark-Models), descarga el archivo comprimido manualmente y pulsa "Importar .zip" en el panel "Gestionar modelos".
 > - Para actualizar desde v2.x o v3.x no hace falta desinstalar la versión anterior; basta con ejecutar el nuevo instalador.
-> - El idioma de la interfaz se puede cambiar en "Opciones" > "Avanzado" > "Idioma". Por defecto sigue el idioma del sistema.
+> - El idioma de la interfaz se puede cambiar en "Opciones" > "Avanzado" > "Idioma". Por defecto el lanzador está en español; también puedes elegir chino simplificado o "Automático" para seguir el idioma del sistema.
 
 ### Otras funciones
 
