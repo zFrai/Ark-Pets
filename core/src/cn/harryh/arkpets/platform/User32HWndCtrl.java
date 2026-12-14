@@ -43,7 +43,15 @@ public class User32HWndCtrl extends HWndCtrl {
      * @param hWnd The handle of the window.
      */
     protected User32HWndCtrl(HWND hWnd) {
-        super(getWindowText(hWnd), getWindowRect(hWnd));
+        this(hWnd, getWindowRect(hWnd));
+    }
+
+    /** HWnd Controller instance with an already known window rect.
+     * @param hWnd The handle of the window.
+     * @param rect The rect of the window.
+     */
+    protected User32HWndCtrl(HWND hWnd, WindowRect rect) {
+        super(getWindowText(hWnd), rect);
         this.hWnd = hWnd;
     }
 
@@ -142,8 +150,12 @@ public class User32HWndCtrl extends HWndCtrl {
     public static ArrayList<User32HWndCtrl> getWindowList(boolean only_visible) {
         ArrayList<User32HWndCtrl> windowList = new ArrayList<>();
         User32.INSTANCE.EnumWindows((hWnd, arg1) -> {
-            if (User32.INSTANCE.IsWindow(hWnd) && (!only_visible || isVisible(hWnd)))
-                windowList.add(new User32HWndCtrl(hWnd));
+            if (!User32.INSTANCE.IsWindow(hWnd))
+                return true;
+            // Query the rect only once per window, since it is needed by both the visibility check and the instance
+            WindowRect rect = getWindowRect(hWnd);
+            if (!only_visible || isVisible(hWnd, rect))
+                windowList.add(new User32HWndCtrl(hWnd, rect));
             return true;
         }, null);
         return windowList;
@@ -197,8 +209,11 @@ public class User32HWndCtrl extends HWndCtrl {
     }
 
     protected static String getWindowText(HWND hWnd) {
-        char[] text = new char[1024];
-        User32.INSTANCE.GetWindowText(hWnd, text, 1024);
+        int length = User32.INSTANCE.GetWindowTextLength(hWnd);
+        if (length <= 0)
+            return "";
+        char[] text = new char[Math.min(length, 1023) + 1];
+        User32.INSTANCE.GetWindowText(hWnd, text, text.length);
         return Native.toString(text);
     }
 
@@ -210,9 +225,16 @@ public class User32HWndCtrl extends HWndCtrl {
 
     protected static boolean isVisible(HWND hWnd) {
         try {
+            return isVisible(hWnd, getWindowRect(hWnd));
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    protected static boolean isVisible(HWND hWnd, WindowRect rect) {
+        try {
             if (!User32.INSTANCE.IsWindowVisible(hWnd) || !User32.INSTANCE.IsWindowEnabled(hWnd))
                 return false;
-            WindowRect rect = getWindowRect(hWnd);
             if (rect.top() == rect.bottom() || rect.left() == rect.right())
                 return false;
         } catch (Exception e) {
