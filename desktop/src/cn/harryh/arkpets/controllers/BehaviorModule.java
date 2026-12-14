@@ -6,6 +6,7 @@ package cn.harryh.arkpets.controllers;
 import cn.harryh.arkpets.ArkConfig;
 import cn.harryh.arkpets.ArkHomeFX;
 import cn.harryh.arkpets.Const;
+import cn.harryh.arkpets.i18n.I18n;
 import cn.harryh.arkpets.transitions.EasingFunction;
 import cn.harryh.arkpets.utils.GuiComponents.*;
 import cn.harryh.arkpets.utils.GuiPrefabs;
@@ -144,7 +145,7 @@ public final class BehaviorModule implements Controller<ArkHomeFX> {
 
         SliderSetup<Integer> setupBehaviorAiActivation = new SimpleIntegerSliderSetup(configBehaviorAiActivation);
         setupBehaviorAiActivation
-                .setDisplay(configBehaviorAiActivationValue, "%d 级", "活跃级别 (activation level)")
+                .setDisplay(configBehaviorAiActivationValue, I18n.t("%d 级"), I18n.t("活跃级别 (activation level)"))
                 .setRange(0, 16)
                 .setTicks(1, 0)
                 .setSliderValue(app.config.behavior_ai_activation)
@@ -155,7 +156,7 @@ public final class BehaviorModule implements Controller<ArkHomeFX> {
 
         SliderSetup<Integer> setupBehaviorWalkSpeed = new SimpleMultipleIntegerSliderSetup(configBehaviorWalkSpeed, 5);
         setupBehaviorWalkSpeed
-                .setDisplay(configBehaviorSpeedWalkValue, "%d px/s", "像素每秒 (pixel/s)")
+                .setDisplay(configBehaviorSpeedWalkValue, "%d px/s", I18n.t("像素每秒 (pixel/s)"))
                 .setRange(0, 200)
                 .setTicks(100, 10)
                 .setSliderValue(app.config.behavior_walk_speed)
@@ -175,11 +176,11 @@ public final class BehaviorModule implements Controller<ArkHomeFX> {
             app.config.save();
         });
 
-        new ComboBoxSetup<>(configDirectionSwitching).setItems(new NamedItem<>("禁用", 0),
-                        new NamedItem<>("松开拖拽时", 1),
-                        new NamedItem<>("拖拽时", 2),
-                        new NamedItem<>("光标掠过时", 3))
-                .selectValue(app.config.behavior_direction_switching, app.config.behavior_direction_switching + "（自定义）")
+        new ComboBoxSetup<>(configDirectionSwitching).setItems(new NamedItem<>(I18n.t("禁用"), 0),
+                        new NamedItem<>(I18n.t("松开拖拽时"), 1),
+                        new NamedItem<>(I18n.t("拖拽时"), 2),
+                        new NamedItem<>(I18n.t("光标掠过时"), 3))
+                .selectValue(app.config.behavior_direction_switching, app.config.behavior_direction_switching + I18n.t("（自定义）"))
                 .setOnNonNullValueUpdated((observable, oldValue, newValue) -> {
                     app.config.behavior_direction_switching = newValue.value();
                     app.config.save();
@@ -193,7 +194,7 @@ public final class BehaviorModule implements Controller<ArkHomeFX> {
 
         SliderSetup<Integer> setupDeployMarginBottom = new SimpleIntegerSliderSetup(configDeployMarginBottom);
         setupDeployMarginBottom
-                .setDisplay(configDeployMarginBottomValue, "%d px", "像素 (pixel)")
+                .setDisplay(configDeployMarginBottomValue, "%d px", I18n.t("像素 (pixel)"))
                 .setRange(0, 120)
                 .setTicks(10, 10)
                 .setSliderValue(app.config.display_margin_bottom)
@@ -214,11 +215,11 @@ public final class BehaviorModule implements Controller<ArkHomeFX> {
             app.config.save();
         });
 
-        new ComboBoxSetup<>(configTransitionAnimation).setItems(new NamedItem<>("禁用", 0f),
-                        new NamedItem<>("快速", 0.1f),
-                        new NamedItem<>("标准", 0.3f),
-                        new NamedItem<>("慢速", 0.6f))
-                .selectValue(app.config.render_animation_mixture, app.config.render_animation_mixture + "s（自定义）")
+        new ComboBoxSetup<>(configTransitionAnimation).setItems(new NamedItem<>(I18n.t("禁用"), 0f),
+                        new NamedItem<>(I18n.t("快速"), 0.1f),
+                        new NamedItem<>(I18n.t("标准"), 0.3f),
+                        new NamedItem<>(I18n.t("慢速"), 0.6f))
+                .selectValue(app.config.render_animation_mixture, app.config.render_animation_mixture + I18n.t("s（自定义）"))
                 .setOnNonNullValueUpdated((observable, oldValue, newValue) -> {
                     app.config.render_animation_mixture = newValue.value();
                     app.config.save();
@@ -229,17 +230,17 @@ public final class BehaviorModule implements Controller<ArkHomeFX> {
                 return new ControlHelpHandbook(configTransitionAnimationLabel) {
                     @Override
                     public String getContent() {
-                        return "此选项控制的是动画间切换的过渡速度，越慢的过渡会使得动画间切换越平滑。" +
-                                "如果禁用过渡，那么动画间切换将会立即完成，而不会进行交叉过渡。";
+                        return I18n.t("此选项控制的是动画间切换的过渡速度，越慢的过渡会使得动画间切换越平滑。") +
+                                I18n.t("如果禁用过渡，那么动画间切换将会立即完成，而不会进行交叉过渡。");
                     }
                 };
             }
         };
-        new ComboBoxSetup<>(configTransitionDuration).setItems(new NamedItem<>("禁用", 0f),
-                        new NamedItem<>("快速", 0.1f),
-                        new NamedItem<>("标准", 0.3f),
-                        new NamedItem<>("慢速", 0.6f))
-                .selectValue(app.config.transition_duration, app.config.transition_duration + "s（自定义）")
+        new ComboBoxSetup<>(configTransitionDuration).setItems(new NamedItem<>(I18n.t("禁用"), 0f),
+                        new NamedItem<>(I18n.t("快速"), 0.1f),
+                        new NamedItem<>(I18n.t("标准"), 0.3f),
+                        new NamedItem<>(I18n.t("慢速"), 0.6f))
+                .selectValue(app.config.transition_duration, app.config.transition_duration + I18n.t("s（自定义）"))
                 .setOnNonNullValueUpdated((observable, oldValue, newValue) -> {
                     app.config.transition_duration = newValue.value();
                     app.config.save();
@@ -250,16 +251,16 @@ public final class BehaviorModule implements Controller<ArkHomeFX> {
                 return new ControlHelpHandbook(configTransitionDurationLabel) {
                     @Override
                     public String getContent() {
-                        return "此选项控制角色的位置、透明度、水平翻转、高亮描边等属性的过渡速度，越慢的过渡会使得这些属性变化得越平滑。" +
-                                "如果禁用过渡，这些属性的变化可能会表现得不自然。";
+                        return I18n.t("此选项控制角色的位置、透明度、水平翻转、高亮描边等属性的过渡速度，越慢的过渡会使得这些属性变化得越平滑。") +
+                                I18n.t("如果禁用过渡，这些属性的变化可能会表现得不自然。");
                     }
                 };
             }
         };
-        new ComboBoxSetup<>(configTransitionFunction).setItems(new NamedItem<>("线性（Linear）", EasingFunction.LINEAR.name()),
-                        new NamedItem<>("正弦缓出（EaseOutSine）", EasingFunction.EASE_OUT_SINE.name()),
-                        new NamedItem<>("三次方缓出（EaseOutCubic）", EasingFunction.EASE_OUT_CUBIC.name()),
-                        new NamedItem<>("五次方缓出（EaseOutQuint）", EasingFunction.EASE_OUT_QUINT.name()))
+        new ComboBoxSetup<>(configTransitionFunction).setItems(new NamedItem<>(I18n.t("线性（Linear）"), EasingFunction.LINEAR.name()),
+                        new NamedItem<>(I18n.t("正弦缓出（EaseOutSine）"), EasingFunction.EASE_OUT_SINE.name()),
+                        new NamedItem<>(I18n.t("三次方缓出（EaseOutCubic）"), EasingFunction.EASE_OUT_CUBIC.name()),
+                        new NamedItem<>(I18n.t("五次方缓出（EaseOutQuint）"), EasingFunction.EASE_OUT_QUINT.name()))
                 .selectValue(app.config.transition_type, app.config.transition_type)
                 .setOnNonNullValueUpdated((observableValue, oldValue, newValue) -> {
                     app.config.transition_type = newValue.value();
@@ -271,8 +272,8 @@ public final class BehaviorModule implements Controller<ArkHomeFX> {
                 return new ControlHelpHandbook(configTransitionFunctionLabel) {
                     @Override
                     public String getContent() {
-                        return "缓动函数决定了属性随时间变化的快慢。" +
-                                "线性函数使得属性按照固定的速度变化；缓入/缓出函数会在变化开始/结束时降低速度，从而使变化更加自然。";
+                        return I18n.t("缓动函数决定了属性随时间变化的快慢。") +
+                                I18n.t("线性函数使得属性按照固定的速度变化；缓入/缓出函数会在变化开始/结束时降低速度，从而使变化更加自然。");
                     }
                 };
             }
@@ -280,7 +281,7 @@ public final class BehaviorModule implements Controller<ArkHomeFX> {
 
         SliderSetup<Integer> setupPhysicGravity = new SimpleMultipleIntegerSliderSetup(configPhysicGravity, 10);
         setupPhysicGravity
-                .setDisplay(configPhysicGravityValue, "%d px/s²", "像素每平方秒 (pixel/s²)")
+                .setDisplay(configPhysicGravityValue, "%d px/s²", I18n.t("像素每平方秒 (pixel/s²)"))
                 .setRange(0, 2000)
                 .setTicks(200, 10)
                 .setSliderValue(app.config.physic_gravity_acc)
@@ -290,7 +291,7 @@ public final class BehaviorModule implements Controller<ArkHomeFX> {
                 });
         SliderSetup<Integer> setupPhysicAirFriction = new SimpleMultipleIntegerSliderSetup(configPhysicAirFriction, 10);
         setupPhysicAirFriction
-                .setDisplay(configPhysicAirFrictionValue, "%d px/s²", "像素每平方秒 (pixel/s²)")
+                .setDisplay(configPhysicAirFrictionValue, "%d px/s²", I18n.t("像素每平方秒 (pixel/s²)"))
                 .setRange(0, 2000)
                 .setTicks(200, 10)
                 .setSliderValue(app.config.physic_air_friction_acc)
@@ -300,7 +301,7 @@ public final class BehaviorModule implements Controller<ArkHomeFX> {
                 });
         SliderSetup<Integer> setupPhysicStaticFriction = new SimpleMultipleIntegerSliderSetup(configPhysicStaticFriction, 10);
         setupPhysicStaticFriction
-                .setDisplay(configPhysicStaticFrictionValue, "%d px/s²", "像素每平方秒 (pixel/s²)")
+                .setDisplay(configPhysicStaticFrictionValue, "%d px/s²", I18n.t("像素每平方秒 (pixel/s²)"))
                 .setRange(0, 2000)
                 .setTicks(200, 10)
                 .setSliderValue(app.config.physic_static_friction_acc)
@@ -310,7 +311,7 @@ public final class BehaviorModule implements Controller<ArkHomeFX> {
                 });
         SliderSetup<Integer> setupPhysicSpeedLimitX = new SimpleMultipleIntegerSliderSetup(configPhysicSpeedLimitX, 10);
         setupPhysicSpeedLimitX
-                .setDisplay(configPhysicSpeedLimitXValue, "%d px/s", "像素每秒 (pixel/s)")
+                .setDisplay(configPhysicSpeedLimitXValue, "%d px/s", I18n.t("像素每秒 (pixel/s)"))
                 .setRange(0, 2000)
                 .setTicks(200, 10)
                 .setSliderValue(app.config.physic_speed_limit_x)
@@ -320,7 +321,7 @@ public final class BehaviorModule implements Controller<ArkHomeFX> {
                 });
         SliderSetup<Integer> setupPhysicSpeedLimitY = new SimpleMultipleIntegerSliderSetup(configPhysicSpeedLimitY, 10);
         setupPhysicSpeedLimitY
-                .setDisplay(configPhysicSpeedLimitYValue, "%d px/s", "像素每秒 (pixel/s)")
+                .setDisplay(configPhysicSpeedLimitYValue, "%d px/s", I18n.t("像素每秒 (pixel/s)"))
                 .setRange(0, 2000)
                 .setTicks(200, 10)
                 .setSliderValue(app.config.physic_speed_limit_y)
@@ -343,7 +344,7 @@ public final class BehaviorModule implements Controller<ArkHomeFX> {
         configPhysicRestore.setOnMouseClicked(e -> {
             configPhysicRestoreEvent.handle(e);
             app.rootModule.moduleWrapperComposer.activate(1);
-            app.toast.showText("已恢复默认物理设置",
+            app.toast.showText(I18n.t("已恢复默认物理设置"),
                     GuiPrefabs.Icons.getIcon(GuiPrefabs.Icons.SVG_CHECK, GuiPrefabs.COLOR_SUCCESS), Const.durationLong);
         });
     }
@@ -359,7 +360,7 @@ public final class BehaviorModule implements Controller<ArkHomeFX> {
                     }
                 };
                 task.setOnSucceeded(e ->
-                        configDeployMultiMonitorsStatus.setText("检测到 " + Monitor.getMonitors().size() + " 个显示屏"));
+                        configDeployMultiMonitorsStatus.setText(I18n.t("检测到 ") + Monitor.getMonitors().size() + I18n.t(" 个显示屏")));
                 return task;
             }
         };

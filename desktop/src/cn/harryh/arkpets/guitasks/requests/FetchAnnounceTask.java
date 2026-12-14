@@ -3,6 +3,7 @@
  */
 package cn.harryh.arkpets.guitasks.requests;
 
+import cn.harryh.arkpets.i18n.I18n;
 import cn.harryh.arkpets.network.api.AppQueryAnnouncement;
 import cn.harryh.arkpets.utils.GuiPrefabs;
 import cn.harryh.arkpets.utils.Logger;
@@ -28,7 +29,7 @@ public class FetchAnnounceTask extends FetchAsDataTask {
 
     @Override
     protected String getHeader() {
-        return "正在获取公告数据...";
+        return I18n.t("正在获取公告数据...");
     }
 
     @Override
@@ -51,9 +52,9 @@ public class FetchAnnounceTask extends FetchAsDataTask {
                 if (style != GuiTaskStyle.HIDDEN)
                     GuiPrefabs.Dialogs.createCommonDialog(parent,
                             GuiPrefabs.Icons.getIcon(GuiPrefabs.Icons.SVG_DANGER, GuiPrefabs.COLOR_DANGER),
-                            "获取公告失败",
-                            "服务器返回了无效的消息。",
-                            "可能是兼容性问题或服务器不可用。",
+                            I18n.t("获取公告失败"),
+                            I18n.t("服务器返回了无效的消息。"),
+                            I18n.t("可能是兼容性问题或服务器不可用。"),
                             null).show();
             }
         } catch (Exception e) {

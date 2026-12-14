@@ -4,6 +4,7 @@
 package cn.harryh.arkpets.tray;
 
 import cn.harryh.arkpets.Const;
+import cn.harryh.arkpets.i18n.I18n;
 import cn.harryh.arkpets.utils.Logger;
 
 import javax.swing.*;
@@ -73,8 +74,8 @@ public class HostTray {
             innerLabel.setAlignmentX(0.5f);
             Component innerSep = Box.createVerticalStrut(5);
 
-            playerMenu = new JMenu("角色管理");
-            JMenuItem optExit = new JMenuItem("退出程序");
+            playerMenu = new JMenu(I18n.t("角色管理"));
+            JMenuItem optExit = new JMenuItem(I18n.t("退出程序"));
             optExit.addActionListener(e -> {
                 Logger.info("HostTray", "Request to exit");
                 if (onCloseStage != null)

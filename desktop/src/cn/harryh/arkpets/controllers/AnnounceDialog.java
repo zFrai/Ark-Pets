@@ -7,6 +7,7 @@ import cn.harryh.arkpets.ArkConfig;
 import cn.harryh.arkpets.ArkHomeFX;
 import cn.harryh.arkpets.guitasks.GuiTask.GuiTaskStyle;
 import cn.harryh.arkpets.guitasks.requests.FetchAnnounceTask;
+import cn.harryh.arkpets.i18n.I18n;
 import cn.harryh.arkpets.utils.GuiPrefabs;
 import cn.harryh.arkpets.utils.Logger;
 import cn.harryh.arkpets.utils.ScrollUtils;
@@ -118,7 +119,7 @@ public final class AnnounceDialog implements DialogController<ArkHomeFX> {
                 super.onReceivedData(json);
 
                 if (doPopNotice) {
-                    app.toast.showText("已载入 " + annoItemList.size() + " 条公告",
+                    app.toast.showText(I18n.t("已载入 ") + annoItemList.size() + I18n.t(" 条公告"),
                             GuiPrefabs.Icons.getIcon(GuiPrefabs.Icons.SVG_CHECK, GuiPrefabs.COLOR_SUCCESS),durationLong);
                 }
             }
@@ -270,7 +271,7 @@ public final class AnnounceDialog implements DialogController<ArkHomeFX> {
 
 
     private static class AnnounceItemWrapper {
-        private final StringProperty titleProperty = new SimpleStringProperty("暂未选择任何公告");
+        private final StringProperty titleProperty = new SimpleStringProperty(I18n.t("暂未选择任何公告"));
         private final StringProperty sourceProperty = new SimpleStringProperty();
         private AnnounceItem announceItem;
 
@@ -278,7 +279,7 @@ public final class AnnounceDialog implements DialogController<ArkHomeFX> {
             @Override
             protected String computeValue() {
                 if (announceItem == null)
-                    return "日期";
+                    return I18n.t("日期");
                 if (announceItem.date == null || announceItem.date.isEmpty())
                     return "";
                 return StringUtils.getSimpleTimeString(announceItem.getParsedDate());
@@ -287,12 +288,12 @@ public final class AnnounceDialog implements DialogController<ArkHomeFX> {
         private final StringBinding groupProperty = new StringBinding() {
             @Override
             protected String computeValue() {
-                if (announceItem == null) return "等级";
+                if (announceItem == null) return I18n.t("等级");
                 return switch (announceItem.getParsedGroup()) {
                     case DEFAULT -> null;
-                    case INFO -> "普通公告";
-                    case WARN -> "重要公告";
-                    case DANGER -> "紧急公告";
+                    case INFO -> I18n.t("普通公告");
+                    case WARN -> I18n.t("重要公告");
+                    case DANGER -> I18n.t("紧急公告");
                 };
             }
         };

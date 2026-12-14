@@ -4,6 +4,7 @@
 package cn.harryh.arkpets.guitasks;
 
 import cn.harryh.arkpets.concurrent.ProcessPool;
+import cn.harryh.arkpets.i18n.I18n;
 import cn.harryh.arkpets.utils.GuiPrefabs;
 import cn.harryh.arkpets.utils.Logger;
 import javafx.concurrent.Task;
@@ -28,7 +29,7 @@ public class AppInstallTask extends GuiTask {
 
     @Override
     protected String getHeader() {
-        return "即将开始安装...";
+        return I18n.t("即将开始安装...");
     }
 
     @Override
@@ -37,7 +38,7 @@ public class AppInstallTask extends GuiTask {
             @Override
             protected Boolean call() throws Exception {
                 // Pre delay
-                this.updateMessage("正在准备");
+                this.updateMessage(I18n.t("正在准备"));
                 this.updateProgress(0, 1);
                 Thread.sleep(PRE_DELAY);
 
@@ -62,7 +63,7 @@ public class AppInstallTask extends GuiTask {
                 // Use countdown to notify the user that the installation is about to start
                 int interval = 20;
                 for (long i = WAIT_DELAY; i >= 0; i -= interval) {
-                    this.updateMessage("将在 " + (int) Math.ceil(i / 1000.0) + " 秒后开始安装");
+                    this.updateMessage(I18n.t("将在 ") + (int) Math.ceil(i / 1000.0) + I18n.t(" 秒后开始安装"));
                     this.updateProgress(WAIT_DELAY - i, WAIT_DELAY);
                     Thread.sleep(interval);
                     if (this.isCancelled())
@@ -74,7 +75,7 @@ public class AppInstallTask extends GuiTask {
                 ProcessPool.getInstance().submit(command);
 
                 // Post delay
-                this.updateMessage("正在安装，请耐心等待...");
+                this.updateMessage(I18n.t("正在安装，请耐心等待..."));
                 this.updateProgress(1, 1);
                 Thread.sleep(POST_DELAY);
 

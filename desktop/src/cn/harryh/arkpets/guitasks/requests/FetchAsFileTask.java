@@ -3,6 +3,7 @@
  */
 package cn.harryh.arkpets.guitasks.requests;
 
+import cn.harryh.arkpets.i18n.I18n;
 import cn.harryh.arkpets.network.Connections;
 import cn.harryh.arkpets.utils.Logger;
 import cn.harryh.arkpets.utils.StringUtils;
@@ -51,7 +52,7 @@ abstract public class FetchAsFileTask extends FetchTask {
                 URL remoteURL = getTargetURL();
                 Logger.info("Network", "Fetching " + StringUtils.getMaskedURL(remoteURL));
 
-                this.updateMessage("正在尝试建立连接");
+                this.updateMessage(I18n.t("正在尝试建立连接"));
                 HttpsURLConnection connection = Connections.createHttpsConnection(remoteURL);
                 Connections.raiseForStatus(connection);
 
@@ -77,7 +78,7 @@ abstract public class FetchAsFileTask extends FetchTask {
                             throw new IOException("Exceeded content length limit");
                         }
                         String bps = getBytesPerSecondString();
-                        updateMessage("当前已下载：" +
+                        updateMessage(I18n.t("当前已下载：") +
                                 getTotalBytesString() +
                                 (fullSize <= 0 ? "" : " / " + StringUtils.getFormattedSizeString(fullSize)) +
                                 ("0".equals(bps) ? "" : " (" + bps + "/s)"));
@@ -85,7 +86,7 @@ abstract public class FetchAsFileTask extends FetchTask {
                     }
                 };
 
-                this.updateMessage("正在等待数据响应");
+                this.updateMessage(I18n.t("正在等待数据响应"));
                 try {
                     Connections.consume(connection, os, recorder);
                 } catch (InterruptedIOException e) {

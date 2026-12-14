@@ -38,6 +38,7 @@ Name: "chinese_simplified";  MessagesFile: "ChineseSimplified.isl"
 Name: "chinese_traditional";  MessagesFile: "ChineseTraditional.isl"
 Name: "english";  MessagesFile: "compiler:Default.isl"
 Name: "japanese"; MessagesFile: "compiler:Languages\Japanese.isl"
+Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"
 
 [Code]
 const EnvironmentKey = 'SYSTEM\CurrentControlSet\Control\Session Manager\Environment';

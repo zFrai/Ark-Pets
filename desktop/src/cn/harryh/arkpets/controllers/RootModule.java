@@ -10,6 +10,7 @@ import cn.harryh.arkpets.concurrent.ProcessPool;
 import cn.harryh.arkpets.guitasks.DeleteTempFilesTask;
 import cn.harryh.arkpets.guitasks.GuiTask;
 import cn.harryh.arkpets.guitasks.requests.CheckAppUpdateTask;
+import cn.harryh.arkpets.i18n.I18n;
 import cn.harryh.arkpets.network.SourceStrategy;
 import cn.harryh.arkpets.utils.ArgPending;
 import cn.harryh.arkpets.utils.DialogComposer;
@@ -263,12 +264,12 @@ public final class RootModule implements Controller<ArkHomeFX> {
     @FXML
     public void windowClose(MouseEvent event) {
         String solidExitTip = (app.config != null && app.config.launcher_solid_exit) ?
-                "退出程序将会同时退出已启动的桌宠。" : "退出程序后已启动的桌宠将会保留。";
+                I18n.t("退出程序将会同时退出已启动的桌宠。") : I18n.t("退出程序后已启动的桌宠将会保留。");
         GuiPrefabs.Dialogs.createConfirmDialog(body,
                 GuiPrefabs.Icons.getIcon(GuiPrefabs.Icons.SVG_HELP_ALT, GuiPrefabs.COLOR_INFO),
-                "确认退出",
-                "现在退出 " + appName + " 吗？",
-                "根据您的设置，" + solidExitTip + "\n使用最小化 [-] 按钮可以隐藏窗口到系统托盘。",
+                I18n.t("确认退出"),
+                I18n.t("现在退出 ") + appName + I18n.t(" 吗？"),
+                I18n.t("根据您的设置，") + solidExitTip + I18n.t("\n使用最小化 [-] 按钮可以隐藏窗口到系统托盘。"),
                 this::exit).show();
     }
 
@@ -352,17 +353,17 @@ public final class RootModule implements Controller<ArkHomeFX> {
     private static class TrayExitHandBook extends Handbook {
         @Override
         public String getTitle() {
-            return "使用提示";
+            return I18n.t("使用提示");
         }
 
         @Override
         public String getHeader() {
-            return "可以通过右键系统托盘图标来管理已启动的桌宠。";
+            return I18n.t("可以通过右键系统托盘图标来管理已启动的桌宠。");
         }
 
         @Override
         public String getContent() {
-            return "看来你已经启动了你的第一个 ArkPets 桌宠！尽情享受 ArkPets 吧！";
+            return I18n.t("看来你已经启动了你的第一个 ArkPets 桌宠！尽情享受 ArkPets 吧！");
         }
 
         @Override

@@ -19,7 +19,8 @@
    </p>
    <p>
       <a href="https://arkpets.harryh.cn?from=readme">🔗官方网站 | Official Website</a> • 
-      <a href="/docs/en/README.md">🌐English Documentation</a>
+      <a href="/docs/en/README.md">🌐English Documentation</a> • 
+      <a href="/docs/es/README.md">🌐Documentación en español</a>
    </p>
 </div>
 

@@ -7,6 +7,7 @@ import cn.harryh.arkpets.ArkHomeFX;
 import cn.harryh.arkpets.Const;
 import cn.harryh.arkpets.guitasks.GuiTask.GuiTaskStyle;
 import cn.harryh.arkpets.guitasks.requests.McCheckAppUpdateTask;
+import cn.harryh.arkpets.i18n.I18n;
 import cn.harryh.arkpets.network.api.McQueryVersion;
 import cn.harryh.arkpets.utils.GuiPrefabs;
 import cn.harryh.arkpets.utils.Logger;
@@ -88,14 +89,14 @@ public final class DownloadDialog implements DialogController<ArkHomeFX> {
             mcIndicator.setVisible(true);
             psIndicator.setManaged(false);
             psIndicator.setVisible(false);
-            mcCdkInput.setPromptText("点击下方按钮以验证当前 CDK");
+            mcCdkInput.setPromptText(I18n.t("点击下方按钮以验证当前 CDK"));
         } else {
             isMc.setValue(false);
             mcIndicator.setManaged(false);
             mcIndicator.setVisible(false);
             psIndicator.setManaged(true);
             psIndicator.setVisible(true);
-            mcCdkInput.setPromptText("请在这里输入或粘贴 CDK");
+            mcCdkInput.setPromptText(I18n.t("请在这里输入或粘贴 CDK"));
         }
     }
 
@@ -166,16 +167,16 @@ public final class DownloadDialog implements DialogController<ArkHomeFX> {
                     if (afterConfirm != null) {
                         GuiPrefabs.Dialogs.createConfirmDialog(app.body,
                                 GuiPrefabs.Icons.getIcon(GuiPrefabs.Icons.SVG_SUCCESS_ALT, GuiPrefabs.COLOR_SUCCESS),
-                                "Mirror 酱准备就绪",
-                                "CDK 验证完成！是否继续下一步？",
-                                "CDK 会在本地加密存储，此 CDK 的有效期至 " + exp,
+                                I18n.t("Mirror 酱准备就绪"),
+                                I18n.t("CDK 验证完成！是否继续下一步？"),
+                                I18n.t("CDK 会在本地加密存储，此 CDK 的有效期至 ") + exp,
                                 afterConfirm).show();
                     } else {
                         GuiPrefabs.Dialogs.createCommonDialog(app.body,
                                 GuiPrefabs.Icons.getIcon(GuiPrefabs.Icons.SVG_SUCCESS_ALT, GuiPrefabs.COLOR_SUCCESS),
-                                "Mirror 酱准备就绪",
-                                "CDK 验证完成！以后下载资源会自动采用此 CDK",
-                                "CDK 会在本地加密存储，此 CDK 的有效期至 " + exp,
+                                I18n.t("Mirror 酱准备就绪"),
+                                I18n.t("CDK 验证完成！以后下载资源会自动采用此 CDK"),
+                                I18n.t("CDK 会在本地加密存储，此 CDK 的有效期至 ") + exp,
                                 null).show();
                     }
 

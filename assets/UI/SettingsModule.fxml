@@ -20,95 +20,95 @@
                     prefWidth="425.0" styleClass="config-field">
             <VBox>
                 <VBox fx:id="noticeBox"/>
-                <Label styleClass="config-group-title" text="显示设置"/>
+                <Label styleClass="config-group-title" text="%显示设置"/>
                 <HBox>
-                    <Label text="图像缩放"/>
+                    <Label text="%图像缩放"/>
                     <JFXComboBox fx:id="configDisplayScale" prefWidth="120.0"/>
                     <JFXButton fx:id="configDisplayScaleHelp"/>
                 </HBox>
                 <HBox>
-                    <Label text="最大帧率"/>
+                    <Label text="%最大帧率"/>
                     <JFXComboBox fx:id="configDisplayFps" prefWidth="120.0"/>
                     <JFXButton fx:id="configDisplayFpsHelp"/>
                 </HBox>
                 <Separator/>
-                <Label styleClass="config-group-title" text="渲染设置"/>
+                <Label styleClass="config-group-title" text="%渲染设置"/>
                 <JFXTabPane fx:id="configRenderTabPane" maxWidth="430.0" tabClosingPolicy="UNAVAILABLE">
-                    <Tab text="背景">
+                    <Tab text="%背景">
                         <VBox>
                             <HBox>
-                                <Label text="背景颜色"/>
+                                <Label text="%背景颜色"/>
                                 <JFXComboBox fx:id="configCanvasColor" prefWidth="120.0"/>
                             </HBox>
                         </VBox>
                     </Tab>
-                    <Tab text="窗口边界">
+                    <Tab text="%窗口边界">
                         <VBox>
                             <HBox>
-                                <Label text="边界大小"/>
+                                <Label text="%边界大小"/>
                                 <JFXComboBox fx:id="configCanvasCoverage" prefWidth="120.0"/>
                                 <JFXButton fx:id="configCanvasCoverageHelp"/>
                             </HBox>
                             <HBox>
-                                <Label text="边界计算方式"/>
+                                <Label text="%边界计算方式"/>
                                 <JFXComboBox fx:id="configCanvasSamplingInterval" prefWidth="120.0"/>
                             </HBox>
                         </VBox>
                     </Tab>
-                    <Tab text="高亮描边">
+                    <Tab text="%高亮描边">
                         <VBox>
                             <HBox>
-                                <Label text="开启条件"/>
+                                <Label text="%开启条件"/>
                                 <JFXComboBox fx:id="configRenderOutline" prefWidth="120.0"/>
                             </HBox>
                             <HBox>
-                                <Label text="开启条件（操控中）"/>
+                                <Label text="%开启条件（操控中）"/>
                                 <JFXComboBox fx:id="configRenderOutlineEmphasis" prefWidth="120.0"/>
                             </HBox>
                             <HBox>
-                                <Label text="描边颜色"/>
+                                <Label text="%描边颜色"/>
                                 <JFXComboBox fx:id="configRenderOutlineColor" prefWidth="120.0"/>
                             </HBox>
                             <HBox>
-                                <Label text="描边颜色（操控中）"/>
+                                <Label text="%描边颜色（操控中）"/>
                                 <JFXComboBox fx:id="configRenderOutlineColorEmphasis" prefWidth="120.0"/>
                             </HBox>
                             <HBox>
-                                <Label text="描边宽度"/>
+                                <Label text="%描边宽度"/>
                                 <JFXComboBox fx:id="configRenderOutlineWidth" prefWidth="120.0"/>
                             </HBox>
                         </VBox>
                     </Tab>
-                    <Tab text="不透明度">
+                    <Tab text="%不透明度">
                         <VBox>
                             <HBox>
-                                <Label text="正常模式下"/>
+                                <Label text="%正常模式下"/>
                                 <JFXSlider fx:id="configRenderOpacityNormal"/>
                                 <Label fx:id="configRenderOpacityNormalValue" text="0"/>
                             </HBox>
                             <HBox>
-                                <Label text="透明模式下"/>
+                                <Label text="%透明模式下"/>
                                 <JFXSlider fx:id="configRenderOpacityDim"/>
                                 <Label fx:id="configRenderOpacityDimValue" text="0"/>
                             </HBox>
                         </VBox>
                     </Tab>
-                    <Tab text="光照效果">
+                    <Tab text="%光照效果">
                         <VBox>
                             <HBox>
-                                <Label text="阴影强度"/>
+                                <Label text="%阴影强度"/>
                                 <JFXComboBox fx:id="configRenderShadowColor" prefWidth="120.0"/>
                             </HBox>
                         </VBox>
                     </Tab>
-                    <Tab text="其他">
+                    <Tab text="%其他">
                         <VBox>
                             <HBox>
-                                <JFXCheckBox fx:id="configEnableHighQuality" mnemonicParsing="false" text="高质量滤波"/>
+                                <JFXCheckBox fx:id="configEnableHighQuality" mnemonicParsing="false" text="%高质量滤波"/>
                                 <JFXButton fx:id="configEnableHighQualityHelp"/>
                             </HBox>
                             <HBox>
-                                <JFXCheckBox fx:id="configEnableMipMap" mnemonicParsing="false" text="MipMap 抗锯齿"/>
+                                <JFXCheckBox fx:id="configEnableMipMap" mnemonicParsing="false" text="%MipMap 抗锯齿"/>
                                 <JFXButton fx:id="configEnableMipMapHelp"/>
                             </HBox>
 
@@ -116,26 +116,26 @@
                     </Tab>
                 </JFXTabPane>
                 <Separator/>
-                <Label styleClass="config-group-title" text="高级设置"/>
+                <Label styleClass="config-group-title" text="%高级设置"/>
                 <HBox>
-                    <JFXCheckBox fx:id="configAutoStartup" mnemonicParsing="false" text="开机自动生成桌宠"/>
-                    <JFXCheckBox fx:id="configSolidExit" mnemonicParsing="false" text="退出程序时也退出桌宠"/>
+                    <JFXCheckBox fx:id="configAutoStartup" mnemonicParsing="false" text="%开机自动生成桌宠"/>
+                    <JFXCheckBox fx:id="configSolidExit" mnemonicParsing="false" text="%退出程序时也退出桌宠"/>
                 </HBox>
                 <HBox>
-                    <JFXCheckBox fx:id="configWindowTopmost" mnemonicParsing="false" text="桌宠窗口置顶"/>
-                    <JFXCheckBox fx:id="configWindowToolwindow" mnemonicParsing="false" text="桌宠作为后台程序启动"/>
+                    <JFXCheckBox fx:id="configWindowTopmost" mnemonicParsing="false" text="%桌宠窗口置顶"/>
+                    <JFXCheckBox fx:id="configWindowToolwindow" mnemonicParsing="false" text="%桌宠作为后台程序启动"/>
                     <JFXButton fx:id="configWindowToolwindowHelp"/>
                 </HBox>
                 <HBox>
-                    <JFXCheckBox fx:id="configEcoMode" mnemonicParsing="false" text="长时间未交互时降低帧率"/>
-                    <JFXCheckBox fx:id="configTelemetry" mnemonicParsing="false" text="上传匿名使用数据"/>
+                    <JFXCheckBox fx:id="configEcoMode" mnemonicParsing="false" text="%长时间未交互时降低帧率"/>
+                    <JFXCheckBox fx:id="configTelemetry" mnemonicParsing="false" text="%上传匿名使用数据"/>
                     <JFXButton fx:id="configTelemetryHelp"/>
                 </HBox>
                 <HBox spacing="20.0">
-                    <Label text="日志级别"/>
+                    <Label text="%日志级别"/>
                     <JFXComboBox fx:id="configLoggingLevel" prefWidth="120.0"/>
                     <JFXButton fx:id="exportLog" alignment="TOP_CENTER" minHeight="-Infinity" minWidth="-Infinity"
-                               mnemonicParsing="false" prefWidth="82.5" text="导出日志">
+                               mnemonicParsing="false" prefWidth="82.5" text="%导出日志">
                         <graphic>
                             <AnchorPane prefHeight="25.0" prefWidth="16.0" styleClass="btn-icon">
                                 <SVGPath
@@ -149,26 +149,30 @@
                         </styleClass>
                     </JFXButton>
                 </HBox>
-                <Separator/>
-                <Label styleClass="config-group-title" text="网络设置"/>
                 <HBox spacing="20.0">
-                    <Label text="下载策略"/>
+                    <Label text="%语言（重启后生效）"/>
+                    <JFXComboBox fx:id="configLanguage" prefWidth="120.0"/>
+                </HBox>
+                <Separator/>
+                <Label styleClass="config-group-title" text="%网络设置"/>
+                <HBox spacing="20.0">
+                    <Label text="%下载策略"/>
                     <JFXTextField fx:id="configNetworkSource" prefWidth="120.0" text="-"/>
                 </HBox>
                 <HBox spacing="20.0">
-                    <Label text="网络代理（仅本次有效）"/>
+                    <Label text="%网络代理（仅本次有效）"/>
                     <JFXTextField fx:id="configNetworkProxy" prefHeight="23.0" prefWidth="120.0"/>
                     <Label fx:id="configNetworkProxyStatus" text="-"/>
                 </HBox>
                 <Separator/>
-                <Label styleClass="config-group-title" text="关于软件"/>
+                <Label styleClass="config-group-title" text="%关于软件"/>
                 <HBox spacing="20.0">
-                    <Label fx:id="aboutQueryUpdate" styleClass="config-hyper-link" text="检查软件更新"/>
-                    <Label fx:id="aboutVisitWebsite" styleClass="config-hyper-link" text="ArkPets 官网"/>
+                    <Label fx:id="aboutQueryUpdate" styleClass="config-hyper-link" text="%检查软件更新"/>
+                    <Label fx:id="aboutVisitWebsite" styleClass="config-hyper-link" text="%ArkPets 官网"/>
                 </HBox>
                 <HBox spacing="20.0">
-                    <Label fx:id="aboutReadme" styleClass="config-hyper-link" text="使用指南"/>
-                    <Label fx:id="aboutGitHub" styleClass="config-hyper-link" text="GitHub 项目仓库"/>
+                    <Label fx:id="aboutReadme" styleClass="config-hyper-link" text="%使用指南"/>
+                    <Label fx:id="aboutGitHub" styleClass="config-hyper-link" text="%GitHub 项目仓库"/>
                 </HBox>
                 <Separator/>
             </VBox>

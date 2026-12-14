@@ -4,6 +4,7 @@
 package cn.harryh.arkpets.guitasks;
 
 import cn.harryh.arkpets.Const.PathConfig;
+import cn.harryh.arkpets.i18n.I18n;
 import cn.harryh.arkpets.utils.IOUtils.FileUtil;
 import javafx.concurrent.Task;
 import javafx.scene.layout.StackPane;
@@ -69,6 +70,6 @@ public abstract class DeleteTempFilesTask extends GuiTask {
 
     @Override
     protected String getHeader() {
-        return "正在清理临时文件...";
+        return I18n.t("正在清理临时文件...");
     }
 }

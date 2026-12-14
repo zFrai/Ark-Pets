@@ -4,6 +4,7 @@
 package cn.harryh.arkpets.guitasks;
 
 import cn.harryh.arkpets.Const.PathConfig;
+import cn.harryh.arkpets.i18n.I18n;
 import cn.harryh.arkpets.utils.GuiPrefabs;
 import cn.harryh.arkpets.utils.IOUtils;
 import cn.harryh.arkpets.utils.Logger;
@@ -29,12 +30,12 @@ public class PostUnzipModelTask extends GuiTask {
 
     @Override
     protected String getHeader() {
-        return "正在应用模型更新...";
+        return I18n.t("正在应用模型更新...");
     }
 
     @Override
     protected String getInitialContent() {
-        return "即将完成";
+        return I18n.t("即将完成");
     }
 
     @Override

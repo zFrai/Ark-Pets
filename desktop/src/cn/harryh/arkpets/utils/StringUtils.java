@@ -3,6 +3,7 @@
  */
 package cn.harryh.arkpets.utils;
 
+import cn.harryh.arkpets.i18n.I18n;
 import java.net.URL;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -87,19 +88,19 @@ public class StringUtils {
         long months = days / 30;
 
         if (months > 12)
-            return isFuture ? "很久以后" : "很久以前";
+            return isFuture ? I18n.t("很久以后") : I18n.t("很久以前");
         else if (months >= 1)
-            return months + (isFuture ? " 个月后" : " 个月前");
+            return isFuture ? I18n.f("%s 个月后", months) : I18n.f("%s 个月前", months);
         else if (days >= 1)
-            return days + (isFuture ? " 天后" : " 天前");
+            return isFuture ? I18n.f("%s 天后", days) : I18n.f("%s 天前", days);
         else if (hours >= 1)
-            return hours + (isFuture ? " 小时后" : " 小时前");
+            return isFuture ? I18n.f("%s 小时后", hours) : I18n.f("%s 小时前", hours);
         else if (minutes >= 1)
-            return minutes + (isFuture ? " 分钟后" : " 分钟前");
+            return isFuture ? I18n.f("%s 分钟后", minutes) : I18n.f("%s 分钟前", minutes);
         else if (seconds >= 1)
-            return isFuture ? "即将" : "刚刚";
+            return isFuture ? I18n.t("即将") : I18n.t("刚刚");
         else
-            return "现在";
+            return I18n.t("现在");
     }
 
     /** Gets a human-readable time string, in {@link #simpleDateTimeFormat} format.

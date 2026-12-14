@@ -4,6 +4,7 @@
 package cn.harryh.arkpets.controllers;
 
 import cn.harryh.arkpets.ArkHomeFX;
+import cn.harryh.arkpets.i18n.I18n;
 import cn.harryh.arkpets.utils.Logger;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
@@ -150,21 +151,21 @@ public final class ImportModelDialog implements DialogController<ArkHomeFX> {
     private void setDropZoneActive() {
         if (!dropZone.getStyleClass().contains("import-drop-zone-active"))
             dropZone.getStyleClass().add("import-drop-zone-active");
-        dropLabel.setText("松开鼠标即可导入");
+        dropLabel.setText(I18n.t("松开鼠标即可导入"));
         selectFileVBox.setVisible(false);
         selectFileVBox.setManaged(false);
     }
 
     private void setDropZoneIdle() {
         dropZone.getStyleClass().remove("import-drop-zone-active");
-        dropLabel.setText("将模型库压缩包拖入此处");
+        dropLabel.setText(I18n.t("将模型库压缩包拖入此处"));
         selectFileVBox.setVisible(true);
         selectFileVBox.setManaged(true);
     }
 
     private void setDropZoneWarning() {
         dropZone.getStyleClass().remove("import-drop-zone-active");
-        dropLabel.setText("仅接受单个 .zip 后缀的压缩包文件");
+        dropLabel.setText(I18n.t("仅接受单个 .zip 后缀的压缩包文件"));
         selectFileVBox.setVisible(true);
         selectFileVBox.setManaged(true);
     }

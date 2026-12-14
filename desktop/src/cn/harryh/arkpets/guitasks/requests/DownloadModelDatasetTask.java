@@ -3,6 +3,7 @@
  */
 package cn.harryh.arkpets.guitasks.requests;
 
+import cn.harryh.arkpets.i18n.I18n;
 import cn.harryh.arkpets.network.SourceStrategy;
 import javafx.scene.layout.StackPane;
 
@@ -22,7 +23,7 @@ public class DownloadModelDatasetTask extends FetchAsFileTask {
 
     @Override
     protected String getHeader() {
-        return "正在下载模型版本信息...";
+        return I18n.t("正在下载模型版本信息...");
     }
 
     @Override
