@@ -24,7 +24,7 @@
     "enable_telemetry":true,
     "initial_position_x":0.2,
     "initial_position_y":0.2,
-    "launcher_language":"auto",
+    "launcher_language":"es",
     "launcher_solid_exit":true,
     "logging_level":"INFO",
     "opacity_dim":0.75,
