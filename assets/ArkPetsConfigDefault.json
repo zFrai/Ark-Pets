@@ -15,7 +15,7 @@
     "character_favorites":{},
     "character_files":{},
     "character_label":"",
-    "display_fps":60,
+    "display_fps":30,
     "display_margin_bottom":0,
     "display_multi_monitors":true,
     "display_scale":1.0,
