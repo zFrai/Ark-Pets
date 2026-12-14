@@ -99,6 +99,7 @@ Currently supports Windows 7 and above.
 > - To close a running pet, right-click either the character or the ArkPets system tray icon and click "Exit".
 > - If network issues prevent downloading within the app, visit the [ArkModels Repository](https://github.com/isHarryh/Ark-Models) to download the archive manually, then click "Import Archive" under the "Model Repository Manager" panel.
 > - Upgrading from v2.x or v3.x does not require uninstalling previous versions; running the new installer directly will update the application smoothly.
+> - The launcher is available in Spanish (default) and Simplified Chinese. Change it under "Opciones" > "Avanzado" > "Idioma" (Settings > Advanced > Language), or pick "Automático" to follow the system language.
 
 ### Additional Features
 

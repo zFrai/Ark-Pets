@@ -37,7 +37,8 @@ docs/     User-facing docs, localized under en/, es/ and zh_CN/
 
 > **Docs layout**:
 > `docs/en/` holds the English docs, `docs/es/` holds the Spanish docs and `docs/zh_CN/` holds the Chinese docs.
-> The root `README.md` is the Chinese README, and `docs/zh_CN/README.md` is a symlink to it.
+> The root `README.md` is the English README (a copy of `docs/en/README.md` with absolute doc links); keep both in sync.
+> The Chinese README lives at `docs/zh_CN/README.md`.
 > The changelog lives at `docs/zh_CN/CHANGELOG.md` and is not localized.
 
 > **Non-standard source layout**:

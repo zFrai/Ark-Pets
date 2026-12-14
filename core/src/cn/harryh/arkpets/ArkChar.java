@@ -22,12 +22,14 @@ import cn.harryh.arkpets.utils.Logger;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.Pixmap;
+import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.utils.BufferUtils;
 import com.badlogic.gdx.utils.GdxRuntimeException;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.SerializationException;
 import com.esotericsoftware.spine.*;
 
+import java.nio.ByteBuffer;
 import java.util.HashMap;
 
 import static cn.harryh.arkpets.Const.PathConfig.tempDirPath;
@@ -48,6 +50,7 @@ public class ArkChar {
     private final AnimationState animationState;
     protected final AnimClipGroup animList;
     protected final HashMap<AnimStage, Insert> stageInsertMap;
+    private final ByteBuffer pixelBuffer = BufferUtils.newByteBuffer(4);
 
     /** Initializes an ArkPets character.
      * @param config The ArkPets Config instance which contains the asset's information and other essential settings.
@@ -185,10 +188,15 @@ public class ArkChar {
      * @return The RGBA8888 value of the specified pixel.
      */
     public int getPixel(int x, int y) {
-        Pixmap pixmap = Pixmap.createFromFrameBuffer(x, y, 1, 1);
-        int pixel = pixmap.getPixel(0, 0);
-        pixmap.dispose();
-        return pixel;
+        // Read the pixel into a reused buffer, instead of allocating a new Pixmap for every query
+        pixelBuffer.clear();
+        Gdx.gl.glPixelStorei(GL20.GL_PACK_ALIGNMENT, 1);
+        Gdx.gl.glReadPixels(x, y, 1, 1, GL20.GL_RGBA, GL20.GL_UNSIGNED_BYTE, pixelBuffer);
+        int r = pixelBuffer.get(0) & 0xFF;
+        int g = pixelBuffer.get(1) & 0xFF;
+        int b = pixelBuffer.get(2) & 0xFF;
+        int a = pixelBuffer.get(3) & 0xFF;
+        return (r << 24) | (g << 16) | (b << 8) | a;
     }
 
     /** Adjusts the canvas' geometry to fit the given stage.

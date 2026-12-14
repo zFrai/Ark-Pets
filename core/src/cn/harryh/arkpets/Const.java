@@ -46,6 +46,17 @@ public final class Const {
     public static final int canvasMaxSize       = 4320;
     public static final float skelBaseScale     = 0.3f;
 
+    // JVM presets
+    /** The JVM arguments used to launch each ArkPets core process.
+     * Without them, every pet would start with the JVM defaults (G1 GC, an initial heap of 1/64 and a max heap
+     * of 1/4 of the physical memory), which commits far more memory than a single pet needs.
+     */
+    public static final List<String> coreJvmArgs = List.of(
+            "-Xms32m",              // Start with a small heap
+            "-Xmx256m",             // A single pet never needs more than this
+            "-XX:+UseSerialGC"      // Lightest GC, no extra GC threads, gives memory back to the OS
+    );
+
     // Behavior presets
     public static final float changeDirectionXThreshold = 4f;
     public static final float droppedYThreshold         = 10f;

@@ -7,6 +7,7 @@ import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.glutils.FrameBuffer;
 
+import java.nio.ByteBuffer;
 import java.util.Objects;
 
 
@@ -61,6 +62,8 @@ public class DynamicOrthographicCamara extends OrthographicCamera {
         final int reservedY = paddingLength;
         final int alphaThresholdInt = Math.max(1, Math.min((int) Math.floor(alphaThreshold * 255f), 255));
 
+        final AlphaReader alphaReader = AlphaReader.of(pixmap);
+
         if (flippedX)
             insert.swapHorizontal();
         if (flippedY)
@@ -69,7 +72,7 @@ public class DynamicOrthographicCamara extends OrthographicCamera {
         // TOP
         for (int y = 0; y <= edgeHeight; y += stepLength)
             for (int x = 0; x <= edgeWidth; x += stepLength)
-                if ((pixmap.getPixel(x, y) & 0x000000FF) >= alphaThresholdInt) {
+                if (alphaReader.getAlpha(x, y) >= alphaThresholdInt) {
                     if (y == 0)
                         insert.top += extendedY;
                     else
@@ -80,7 +83,7 @@ public class DynamicOrthographicCamara extends OrthographicCamera {
         // BOTTOM
         for (int y = edgeHeight; y >= 0; y -= stepLength)
             for (int x = 0; x <= edgeWidth; x += stepLength)
-                if ((pixmap.getPixel(x, y) & 0x000000FF) >= alphaThresholdInt) {
+                if (alphaReader.getAlpha(x, y) >= alphaThresholdInt) {
                     if (y == edgeHeight)
                         insert.bottom += extendedY;
                     else
@@ -91,7 +94,7 @@ public class DynamicOrthographicCamara extends OrthographicCamera {
         // LEFT
         for (int x = 0; x <= edgeWidth; x += stepLength)
             for (int y = 0; y <= edgeHeight; y += stepLength)
-                if ((pixmap.getPixel(x, y) & 0x000000FF) >= alphaThresholdInt) {
+                if (alphaReader.getAlpha(x, y) >= alphaThresholdInt) {
                     if (x == 0)
                         insert.left += extendedX;
                     else
@@ -102,7 +105,7 @@ public class DynamicOrthographicCamara extends OrthographicCamera {
         // RIGHT
         for (int x = edgeWidth; x >= 0; x -= stepLength)
             for (int y = 0; y <= edgeHeight; y += stepLength)
-                if ((pixmap.getPixel(x, y) & 0x000000FF) >= alphaThresholdInt) {
+                if (alphaReader.getAlpha(x, y) >= alphaThresholdInt) {
                     if (x == edgeWidth)
                         insert.right += extendedX;
                     else
@@ -165,6 +168,25 @@ public class DynamicOrthographicCamara extends OrthographicCamera {
     @Override
     public String toString() {
         return "DynamicOrthographicCamara " + getWidth() + "*" + getHeight() + " {Insert: " + curInsert + "}";
+    }
+
+
+    /** Reads the alpha value of a pixmap's pixels.
+     * For RGBA8888 pixmaps the pixel buffer is read directly, which is far faster than calling
+     * {@link Pixmap#getPixel(int, int)} (a native call) for each of the millions of pixels scanned.
+     */
+    @FunctionalInterface
+    protected interface AlphaReader {
+        int getAlpha(int x, int y);
+
+        static AlphaReader of(Pixmap pixmap) {
+            if (pixmap.getFormat() == Pixmap.Format.RGBA8888) {
+                final ByteBuffer pixels = pixmap.getPixels();
+                final int rowStride = pixmap.getWidth() * 4;
+                return (x, y) -> pixels.get(y * rowStride + x * 4 + 3) & 0xFF;
+            }
+            return (x, y) -> pixmap.getPixel(x, y) & 0x000000FF;
+        }
     }
 
 
