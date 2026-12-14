@@ -92,6 +92,13 @@ public enum WindowSystem {
         }
     }
 
+    /** Checks whether the current window system supports {@link #getMousePos()}.
+     * @return {@code true} if the global mouse position is available.
+     */
+    public static boolean isMousePosAvailable() {
+        return PLATFORM == USER32;
+    }
+
     /** Gets the mouse position.
      * @return The MousePoint record.
      */
