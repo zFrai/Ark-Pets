@@ -165,8 +165,11 @@ public class User32HWndCtrl extends HWndCtrl {
         return windowList;
     }
 
+    // A JNA structure is backed by native memory, so reuse one per thread instead of allocating one per call
+    private static final ThreadLocal<WinDef.POINT> cursorPoint = ThreadLocal.withInitial(WinDef.POINT::new);
+
     public static MousePoint getMousePos() {
-        WinDef.POINT point = new WinDef.POINT();
+        WinDef.POINT point = cursorPoint.get();
         boolean result = User32.INSTANCE.GetCursorPos(point);
         if (!result) return new MousePoint(0, 0);
         return new MousePoint(point.x, point.y);

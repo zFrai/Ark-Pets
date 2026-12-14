@@ -21,6 +21,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Graphics;
 import com.badlogic.gdx.files.FileHandle;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.utils.BufferUtils;
 
@@ -56,6 +57,14 @@ public class ArkPets extends InputApplicationAdaptor {
     private int offsetY = 0;
     private boolean isAlwaysTransparent = false;
     private final Cached<Boolean> isFocused;
+
+    // Per-frame caches, to avoid parsing and allocating the same objects on every frame
+    private String outlineColorString;
+    private Color outlineColor;
+    private int lastWindowTop = Integer.MIN_VALUE;
+    private int lastWindowBottom = Integer.MIN_VALUE;
+    private int lastWindowLeft = Integer.MIN_VALUE;
+    private int lastWindowRight = Integer.MIN_VALUE;
 
     public ArkPets(String title, ArkConfig appConfig, CorePerformanceSampler performanceSampler) {
         APP_TITLE = title;
@@ -195,7 +204,7 @@ public class ArkPets extends InputApplicationAdaptor {
             default -> false;
         };
         cha.setOutlineAlpha(renderOutline ? 1f : 0f);
-        cha.setOutlineColor(ArkConfig.getGdxColorFrom(
+        cha.setOutlineColor(getOutlineColor(
                 tray.keepAnim != null ? config.render_outline_emphasis_color : config.render_outline_color
         ));
 
@@ -395,15 +404,22 @@ public class ArkPets extends InputApplicationAdaptor {
             hWndMine.setTransparent(hWndTransparentSetter.getValue());
         }
         // Window position
-        HWndCtrl.WindowRect rect = new HWndCtrl.WindowRect(
-                (int) windowPosition.now().y,
-                (int) windowPosition.now().y + cha.camera.getHeight(),
-                (int) windowPosition.now().x,
-                (int) windowPosition.now().x + cha.camera.getWidth());
+        int rectTop = (int) windowPosition.now().y;
+        int rectBottom = rectTop + cha.camera.getHeight();
+        int rectLeft = (int) windowPosition.now().x;
+        int rectRight = rectLeft + cha.camera.getWidth();
         HWndCtrl top = hWndTopmostGetter.getValue();
-        hWndPosSetter.setValue(rect);
+        if (rectTop != lastWindowTop || rectBottom != lastWindowBottom
+                || rectLeft != lastWindowLeft || rectRight != lastWindowRight) {
+            // Only allocate a new rect when the window actually moves or resizes
+            lastWindowTop = rectTop;
+            lastWindowBottom = rectBottom;
+            lastWindowLeft = rectLeft;
+            lastWindowRight = rectRight;
+            hWndPosSetter.setValue(new HWndCtrl.WindowRect(rectTop, rectBottom, rectLeft, rectRight));
+        }
         if (hWndPosSetter.isChanged()) {
-            rect = hWndPosSetter.getValue();
+            HWndCtrl.WindowRect rect = hWndPosSetter.getValue();
             hWndMine.setWindowPosition(top,
                     rect.left(), rect.top(), rect.width(), rect.height());
         }
@@ -533,6 +549,15 @@ public class ArkPets extends InputApplicationAdaptor {
 
 
     /* UTILS */
+    private Color getOutlineColor(String colorString) {
+        // Parsing the color string involves a regex match and a new Color, so only redo it when the string changes
+        if (outlineColor == null || !colorString.equals(outlineColorString)) {
+            outlineColor = ArkConfig.getGdxColorFrom(colorString);
+            outlineColorString = colorString;
+        }
+        return outlineColor;
+    }
+
     private double getReducedFPS() {
         if (!config.eco_mode)
             return config.display_fps;
