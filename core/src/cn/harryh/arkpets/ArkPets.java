@@ -27,7 +27,7 @@ import com.badlogic.gdx.utils.BufferUtils;
 import java.io.IOException;
 import java.nio.IntBuffer;
 import java.util.Arrays;
-import java.util.HashMap;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
 
@@ -51,6 +51,9 @@ public class ArkPets extends InputApplicationAdaptor {
     private final Cached<Boolean> hWndTransparentSetter;
     private final Cached<HWndCtrl.WindowRect> hWndPosSetter;
     private final CorePerformanceSampler performanceSampler;
+    private static final double minWindowIndexAge = 0.2; // seconds
+    private static final long monitorInfoMaxAgeNanos = 2_000_000_000L; // 2 s
+    private long monitorInfoNanos = System.nanoTime() - monitorInfoMaxAgeNanos;
 
     private final String APP_TITLE;
     private int offsetY = 0;
@@ -63,7 +66,8 @@ public class ArkPets extends InputApplicationAdaptor {
 
         hWndTopmostGetter = new Cached<>();
         hWndTopmostGetter.setValueProducer(this::refreshWindowIndex);
-        hWndTopmostGetter.setCacheAgeProducer(() -> 8.0 / getReducedFPS());
+        // Enumerating all the windows is costly, so do it at most ~5 times per second regardless of the FPS
+        hWndTopmostGetter.setCacheAgeProducer(() -> Math.max(minWindowIndexAge, 8.0 / getReducedFPS()));
 
         isFocused = new Cached<>();
         isFocused.setValueProducer(() -> hWndMine.isForeground());
@@ -427,10 +431,18 @@ public class ArkPets extends InputApplicationAdaptor {
     }
 
     private HWndCtrl refreshWindowIndex() {
-        refreshMonitorInfo();
+        // Monitors rarely change, so they don't need to be queried as often as the windows
+        long now = System.nanoTime();
+        if (now - monitorInfoNanos >= monitorInfoMaxAgeNanos) {
+            refreshMonitorInfo();
+            monitorInfoNanos = now;
+        }
         hWndList = WindowSystem.getWindowList(true);
         HWndCtrl minWindow = null;
-        HashMap<Integer, HWndCtrl> line = new HashMap<>();
+        // The vertical ranges (lowY, highY] already covered by an upper window, in z-order
+        ArrayList<int[]> coveredRanges = new ArrayList<>();
+        // The windows whose top edge is not covered by an upper window
+        ArrayList<HWndCtrl> topEdgeWindows = new ArrayList<>();
         int myPos = (int) (windowPosition.now().x + cha.camera.getWidth() / 2f);
         int minNum = 2048;
         int myNum = coreTitleManager.getNumber(APP_TITLE);
@@ -456,10 +468,14 @@ public class ArkPets extends InputApplicationAdaptor {
                     // This window and the app are share the same vertical line.
                     if (-hWndCtrl.posBottom < plane.borderTop() && -hWndCtrl.posTop > plane.borderBottom()) {
                         // This window is "under" the app.
-                        for (int h = -hWndCtrl.posTop; h > -hWndCtrl.posBottom; h--) {
-                            // Mark the window's y-position in the vertical line.
-                            if (!line.containsKey(h))
-                                line.put(h, (h == -hWndCtrl.posTop) ? hWndCtrl : null); // Record this window.
+                        int highY = -hWndCtrl.posTop;
+                        int lowY = -hWndCtrl.posBottom;
+                        if (highY > lowY) {
+                            // Record this window if its top edge is not covered by an upper window.
+                            if (!isCovered(coveredRanges, highY))
+                                topEdgeWindows.add(hWndCtrl);
+                            // Mark the window's y-range in the vertical line.
+                            coveredRanges.add(new int[]{lowY, highY});
                         }
                     }
                 }
@@ -481,16 +497,24 @@ public class ArkPets extends InputApplicationAdaptor {
             minWindow = WindowSystem.getTopmostWindow();
         }
         if (plane != null) {
-            // Set barriers according to the vertical line.
-            for (int h = (int) plane.borderTop(); h > plane.borderBottom(); h--) {
-                if (line.containsKey(h)) {
-                    HWndCtrl temp = line.get(h);
-                    if (temp != null)
-                        plane.setBarrier(-temp.posTop, temp.posLeft, temp.windowWidth, false);
-                }
+            // Set barriers according to the vertical line, from top to bottom.
+            int borderTop = (int) plane.borderTop();
+            float borderBottom = plane.borderBottom();
+            topEdgeWindows.sort((a, b) -> Integer.compare(a.posTop, b.posTop));
+            for (HWndCtrl temp : topEdgeWindows) {
+                int h = -temp.posTop;
+                if (h <= borderTop && h > borderBottom)
+                    plane.setBarrier(-temp.posTop, temp.posLeft, temp.windowWidth, false);
             }
         }
         return config.window_style_topmost ? minWindow : null; // Return the last peer window.
+    }
+
+    private static boolean isCovered(List<int[]> ranges, int y) {
+        for (int[] range : ranges)
+            if (range[0] < y && y <= range[1])
+                return true;
+        return false;
     }
 
     private Monitor refreshMonitorInfo() {
