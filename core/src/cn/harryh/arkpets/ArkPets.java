@@ -57,6 +57,13 @@ public class ArkPets extends InputApplicationAdaptor {
     private boolean isAlwaysTransparent = false;
     private final Cached<Boolean> isFocused;
 
+    // Cursor hit-test cache, so that the GPU is not read back on every frame
+    private static final long hitTestMaxAgeNanos = 50_000_000L; // 50 ms
+    private int lastHitTestX = Integer.MIN_VALUE;
+    private int lastHitTestY = Integer.MIN_VALUE;
+    private long lastHitTestNanos;
+    private boolean lastHitTestResult;
+
     public ArkPets(String title, ArkConfig appConfig, CorePerformanceSampler performanceSampler) {
         APP_TITLE = title;
         this.performanceSampler = performanceSampler;
@@ -378,8 +385,17 @@ public class ArkPets extends InputApplicationAdaptor {
         int height = cha.camera.getHeight();
         if (relX < 0 || relY < 0 || relX >= width || relY >= height)
             return false;
+        // Reading a pixel back from the GPU stalls the pipeline, so reuse the last result
+        // while the cursor stays at the same relative position and the result is still fresh
+        long now = System.nanoTime();
+        if (relX == lastHitTestX && relY == lastHitTestY && now - lastHitTestNanos < hitTestMaxAgeNanos)
+            return lastHitTestResult;
         int pixel = cha.getPixel(relX, height - relY - 1);
-        return (pixel & 0x000000FF) > 0;
+        lastHitTestX = relX;
+        lastHitTestY = relY;
+        lastHitTestNanos = now;
+        lastHitTestResult = (pixel & 0x000000FF) > 0;
+        return lastHitTestResult;
     }
 
     /* WINDOW OPERATIONS */
