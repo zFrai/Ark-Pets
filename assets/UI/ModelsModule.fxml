@@ -13,14 +13,14 @@
 <?import javafx.scene.shape.*?>
 <?import javafx.scene.text.*?>
 <?import java.lang.*?>
-<Pane prefHeight="376.0" prefWidth="460.0" styleClass="wrapper" stylesheets="@Main.css"
+<Pane prefHeight="376.0" prefWidth="560.0" styleClass="wrapper" stylesheets="@Main.css"
       xmlns="http://javafx.com/javafx/17.0.2-ea" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="cn.harryh.arkpets.controllers.ModelsModule">
 
-    <HBox layoutX="15.0" layoutY="15.0" minHeight="-Infinity" minWidth="-Infinity" prefHeight="37.5" prefWidth="430.0"
+    <HBox layoutX="15.0" layoutY="15.0" minHeight="-Infinity" minWidth="-Infinity" prefHeight="37.5" prefWidth="530.0"
           spacing="5.5" styleClass="major-tool-bar-upper">
         <JFXButton fx:id="searchModelReload" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false"
-                   prefHeight="28.0" prefWidth="60.0" text="%重载">
+                   prefHeight="28.0" prefWidth="80.0" text="%重载">
             <graphic>
                 <AnchorPane prefHeight="25.0" prefWidth="16.0" styleClass="btn-icon">
                     <SVGPath
@@ -34,7 +34,7 @@
             </styleClass>
         </JFXButton>
         <JFXButton fx:id="searchModelRandom" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false"
-                   prefHeight="28.0" prefWidth="60.0" text="%随机">
+                   prefHeight="28.0" prefWidth="64.0" text="%随机">
             <graphic>
                 <AnchorPane prefHeight="25.0" prefWidth="16.0" styleClass="btn-icon">
                     <SVGPath
@@ -62,13 +62,13 @@
             </styleClass>
         </JFXButton>
         <JFXTextField id="Search-models-input" fx:id="searchModelInput" layoutX="70.0" layoutY="6.0" prefHeight="23.0"
-                      prefWidth="180.0">
+                      prefWidth="240.0">
             <HBox.margin>
                 <Insets left="1.0"/>
             </HBox.margin>
         </JFXTextField>
         <JFXButton fx:id="searchModelConfirm" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false"
-                   prefHeight="28.0" prefWidth="60.0" text="%搜索">
+                   prefHeight="28.0" prefWidth="76.0" text="%搜索">
             <graphic>
                 <AnchorPane prefHeight="25.0" prefWidth="16.0" styleClass="btn-icon">
                     <SVGPath
@@ -81,10 +81,10 @@
             </styleClass>
         </JFXButton>
     </HBox>
-    <HBox layoutX="15.0" layoutY="52.0" minHeight="-Infinity" minWidth="-Infinity" prefHeight="37.5" prefWidth="175.0"
+    <HBox layoutX="15.0" layoutY="52.0" minHeight="-Infinity" minWidth="-Infinity" prefHeight="37.5" prefWidth="200.0"
           spacing="5.5" styleClass="major-tool-bar-lower">
         <JFXButton fx:id="toggleFilterPane" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false"
-                   prefHeight="28.0" prefWidth="60.0" text="%筛选">
+                   prefHeight="28.0" prefWidth="80.0" text="%筛选">
             <graphic>
                 <AnchorPane prefHeight="25.0" prefWidth="16.0" styleClass="btn-icon">
                     <SVGPath content="m1 0h22l-9 15.094v8.906l-4-3v-5.906z" scaleX="0.9" scaleY="0.9"/>
@@ -96,7 +96,7 @@
             </styleClass>
         </JFXButton>
         <JFXButton fx:id="toggleManagePane" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false"
-                   prefHeight="28.0" prefWidth="92.5" text="%模型库管理">
+                   prefHeight="28.0" prefWidth="110.0" text="%模型库管理">
             <graphic>
                 <AnchorPane prefHeight="25.0" prefWidth="16.0" scaleX="0.0" styleClass="btn-icon">
                     <SVGPath
@@ -115,7 +115,7 @@
         <Double fx:id="_infoPaneX" fx:value="15.0"/>
         <Double fx:id="_infoPaneY" fx:value="100.0"/>
         <Double fx:id="_infoPaneH" fx:value="260.0"/>
-        <Double fx:id="_infoPaneW" fx:value="172.5"/>
+        <Double fx:id="_infoPaneW" fx:value="200.0"/>
     </fx:define>
     <AnchorPane fx:id="infoPane" layoutX="${_infoPaneX}" layoutY="${_infoPaneY}" prefHeight="${_infoPaneH}"
                 prefWidth="${_infoPaneW}" styleClass="info-pane-light">
@@ -190,8 +190,8 @@
             <VBox fx:id="noticeBox"/>
             <FlowPane prefHeight="140.0" styleClass="btn-flow">
                 <fx:define>
-                    <Double fx:id="_largeBtnW" fx:value="157.5"/>
-                    <Double fx:id="_smallBtnW" fx:value="77.5"/>
+                    <Double fx:id="_largeBtnW" fx:value="185.0"/>
+                    <Double fx:id="_smallBtnW" fx:value="90.5"/>
                 </fx:define>
                 <JFXButton fx:id="modelUpdate" minHeight="-Infinity" mnemonicParsing="false" prefWidth="${_largeBtnW}"
                            text="%检查更新">
@@ -235,13 +235,13 @@
     </AnchorPane>
 
     <fx:define>
-        <Double fx:id="_modelViewX" fx:value="195.0"/>
-        <Double fx:id="_modelViewW" fx:value="250.0"/>
+        <Double fx:id="_modelViewX" fx:value="222.5"/>
+        <Double fx:id="_modelViewW" fx:value="322.5"/>
     </fx:define>
     <Label id="Search-models-status" fx:id="searchModelStatus" alignment="CENTER_RIGHT" layoutX="${_modelViewX}"
            layoutY="80.0" prefWidth="${_modelViewW}" textAlignment="RIGHT"/>
     <JFXButton fx:id="topFavorite" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false"
-               layoutX="${_modelViewX}" layoutY="60.0" prefWidth="92.5" text="%只显示收藏">
+               layoutX="${_modelViewX}" layoutY="60.0" prefWidth="110.0" text="%只显示收藏">
         <graphic>
             <AnchorPane prefHeight="25.0" prefWidth="16.0" styleClass="btn-icon">
                 <SVGPath
@@ -255,7 +255,7 @@
         </styleClass>
     </JFXButton>
     <JFXListView fx:id="modelListView" layoutX="${_modelViewX}" layoutY="100.0" prefHeight="260.0"
-                 prefWidth="${_modelViewW}" styleClass="arklist">
+                 prefWidth="${_modelViewW}" minWidth="${_modelViewW}" maxWidth="${_modelViewW}" styleClass="arklist">
         <placeholder>
             <VBox id="Loading-empty-tip" alignment="CENTER" spacing="5.0">
                 <SVGPath

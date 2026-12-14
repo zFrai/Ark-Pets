@@ -17,29 +17,29 @@
 <?import javafx.scene.shape.*?>
 <?import javafx.scene.text.Text?>
 <?import java.lang.String?>
-<StackPane fx:id="rootContainer" prefHeight="410.0" prefWidth="620.0" styleClass="root-container"
+<StackPane fx:id="rootContainer" prefHeight="410.0" prefWidth="740.0" styleClass="root-container"
            stylesheets="@Main.css" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1"
            fx:controller="cn.harryh.arkpets.controllers.RootModule">
     <!-- *************** Root Node *************** -->
     <StackPane fx:id="root" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" prefHeight="400.0"
-               prefWidth="600.0" styleClass="root" StackPane.alignment="TOP_CENTER">
+               prefWidth="720.0" styleClass="root" StackPane.alignment="TOP_CENTER">
 
         <!-- ********** 1. Main Content ********** -->
         <StackPane fx:id="body" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" prefHeight="376.0"
-                   prefWidth="600.0" StackPane.alignment="BOTTOM_CENTER">
+                   prefWidth="720.0" StackPane.alignment="BOTTOM_CENTER">
             <AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity"
-                        prefHeight="376.0" prefWidth="600.0" StackPane.alignment="BOTTOM_CENTER">
+                        prefHeight="376.0" prefWidth="720.0" StackPane.alignment="BOTTOM_CENTER">
                 <!-- ***** 1.1. Sidebar ***** -->
                 <Pane id="Sidebar" fx:id="sidebar" cache="true" cacheHint="SPEED"
                       maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity"
-                      minWidth="-Infinity" prefHeight="376.0" prefWidth="140.0" styleClass="shadowed"
+                      minWidth="-Infinity" prefHeight="376.0" prefWidth="160.0" styleClass="shadowed"
                       AnchorPane.leftAnchor="0.0" AnchorPane.topAnchor="0.0" StackPane.alignment="BOTTOM_LEFT">
                     <Text id="Title" layoutX="12.0" layoutY="48.0" text="ArkPets" textAlignment="CENTER"
-                          wrappingWidth="117.0">
+                          wrappingWidth="137.0">
                     </Text>
-                    <Line endX="128.0" layoutY="60.0" startX="12.0" stroke="#0000009e"/>
+                    <Line endX="148.0" layoutY="60.0" startX="12.0" stroke="#0000009e"/>
                     <JFXButton fx:id="annoEntrance" layoutX="40.0" layoutY="64.0" minHeight="-Infinity"
-                               minWidth="-Infinity" mnemonicParsing="false" prefHeight="28.0" prefWidth="60.0"
+                               minWidth="-Infinity" mnemonicParsing="false" prefHeight="28.0" prefWidth="80.0"
                                text="%公告">
                         <graphic>
                             <AnchorPane prefHeight="25.0" prefWidth="16.0" styleClass="btn-icon">
@@ -53,16 +53,16 @@
                             <String fx:value="btn-with-icon"/>
                         </styleClass>
                     </JFXButton>
-                    <GridPane alignment="CENTER" layoutY="95.0" prefHeight="180.0" prefWidth="140.0" styleClass="menu">
+                    <GridPane alignment="CENTER" layoutY="95.0" prefHeight="180.0" prefWidth="160.0" styleClass="menu">
                         <columnConstraints>
-                            <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0"/>
+                            <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="120.0"/>
                         </columnConstraints>
                         <rowConstraints>
                             <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES"/>
                             <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES"/>
                             <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES"/>
                         </rowConstraints>
-                        <JFXButton fx:id="menuBtn1" mnemonicParsing="false" prefHeight="40.0" prefWidth="140.0"
+                        <JFXButton fx:id="menuBtn1" mnemonicParsing="false" prefHeight="40.0" prefWidth="160.0"
                                    styleClass="menu-btn" text="%模型" textAlignment="CENTER">
                             <GridPane.margin>
                                 <Insets bottom="10.0" left="10.0" right="10.0" top="10.0"/>
@@ -75,7 +75,7 @@
                                 </AnchorPane>
                             </graphic>
                         </JFXButton>
-                        <JFXButton fx:id="menuBtn2" mnemonicParsing="false" prefHeight="40.0" prefWidth="140.0"
+                        <JFXButton fx:id="menuBtn2" mnemonicParsing="false" prefHeight="40.0" prefWidth="160.0"
                                    styleClass="menu-btn" text="%行为" textAlignment="CENTER" GridPane.rowIndex="1">
                             <GridPane.margin>
                                 <Insets bottom="10.0" left="10.0" right="10.0" top="10.0"/>
@@ -89,7 +89,7 @@
                                 </AnchorPane>
                             </graphic>
                         </JFXButton>
-                        <JFXButton fx:id="menuBtn3" mnemonicParsing="false" prefHeight="40.0" prefWidth="140.0"
+                        <JFXButton fx:id="menuBtn3" mnemonicParsing="false" prefHeight="40.0" prefWidth="160.0"
                                    styleClass="menu-btn" text="%选项" textAlignment="CENTER" GridPane.rowIndex="2">
                             <GridPane.margin>
                                 <Insets bottom="10.0" left="10.0" right="10.0" top="10.0"/>
@@ -104,7 +104,7 @@
                         </JFXButton>
                     </GridPane>
                     <JFXButton id="Launch-btn" fx:id="launchBtn" layoutX="25.0" layoutY="310.0" mnemonicParsing="false"
-                               prefHeight="36.0" prefWidth="90.0" text="%启动" textAlignment="CENTER">
+                               prefHeight="36.0" prefWidth="110.0" text="%启动" textAlignment="CENTER">
                         <graphic>
                             <AnchorPane minHeight="-Infinity" minWidth="-Infinity" prefHeight="24.0" prefWidth="2.0"
                                         translateX="-20.0" translateY="1.0">
@@ -117,14 +117,14 @@
                 </Pane>
 
                 <!-- ***** 1.2. Wrappers for modules ***** -->
-                <AnchorPane fx:id="wrapper1" visible="false" AnchorPane.leftAnchor="140.0" AnchorPane.topAnchor="0.0"/>
-                <AnchorPane fx:id="wrapper2" visible="false" AnchorPane.leftAnchor="140.0" AnchorPane.topAnchor="0.0"/>
-                <AnchorPane fx:id="wrapper3" visible="false" AnchorPane.leftAnchor="140.0" AnchorPane.topAnchor="0.0"/>
+                <AnchorPane fx:id="wrapper1" visible="false" AnchorPane.leftAnchor="160.0" AnchorPane.topAnchor="0.0"/>
+                <AnchorPane fx:id="wrapper2" visible="false" AnchorPane.leftAnchor="160.0" AnchorPane.topAnchor="0.0"/>
+                <AnchorPane fx:id="wrapper3" visible="false" AnchorPane.leftAnchor="160.0" AnchorPane.topAnchor="0.0"/>
 
                 <!-- ***** 1.3. Mask for loading ***** -->
-                <Pane fx:id="loadingMask" prefHeight="376.0" prefWidth="460.0" styleClass="wrapper" visible="false"
-                      AnchorPane.leftAnchor="140.0" AnchorPane.topAnchor="0.0">
-                    <VBox id="Loading-waiting-tip" alignment="CENTER" layoutX="1.0" prefHeight="370.0" prefWidth="458.0"
+                <Pane fx:id="loadingMask" prefHeight="376.0" prefWidth="560.0" styleClass="wrapper" visible="false"
+                      AnchorPane.leftAnchor="160.0" AnchorPane.topAnchor="0.0">
+                    <VBox id="Loading-waiting-tip" alignment="CENTER" layoutX="1.0" prefHeight="370.0" prefWidth="558.0"
                           spacing="5.0">
                         <SVGPath
                                 content="m18.513 7.119c.958-1.143 1.487-2.577 1.487-4.036v-3.083h-16v3.083c0 1.459.528 2.892 1.487 4.035l3.087 3.68c.566.677.57 1.625.009 2.306l-3.13 3.794c-.937 1.136-1.453 2.555-1.453 3.995v3.107h16v-3.107c0-1.44-.517-2.858-1.453-3.994l-3.13-3.794c-.562-.681-.558-1.629.009-2.306l3.087-3.68zm-.513-4.12c0 1.101-.363 2.05-1.02 2.834l-.978 1.167h-8.004l-.978-1.167c-.66-.785-1.02-1.736-1.02-2.834h12zm-.996 15.172c.652.791.996 1.725.996 2.829h-1.061c-1.939-2-4.939-2-4.939-2s-3 0-4.939 2h-1.061c0-1.104.344-2.039.996-2.829l3.129-3.793c.342-.415.571-.886.711-1.377h.164v1h2v-1h.163c.141.491.369.962.711 1.376l3.13 3.794zm-6.004-1.171h2v1h-2v-1zm0-2h2v1h-2v-1z"
@@ -140,8 +140,8 @@
 
         <!-- ********** 2. Splash Screen ********** -->
         <AnchorPane fx:id="splashScreen" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity"
-                    minWidth="-Infinity" prefHeight="376.0" prefWidth="600.0" StackPane.alignment="BOTTOM_CENTER">
-            <ImageView fx:id="splashScreenIcon" fitHeight="90.0" fitWidth="90.0" AnchorPane.leftAnchor="255.0"
+                    minWidth="-Infinity" prefHeight="376.0" prefWidth="720.0" StackPane.alignment="BOTTOM_CENTER">
+            <ImageView fx:id="splashScreenIcon" fitHeight="90.0" fitWidth="90.0" AnchorPane.leftAnchor="315.0"
                        AnchorPane.topAnchor="125.0">
                 <Image url="@/icons/icon.png"/>
                 <effect>
