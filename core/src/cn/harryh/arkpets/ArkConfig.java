@@ -82,7 +82,7 @@ public class ArkConfig implements Serializable {
     public float        initial_position_x;
     /** @since ArkPets 3.2 */ @JSONField(defaultValue = "0.2")
     public float        initial_position_y;
-    /** @since ArkPets 3.14 */@JSONField(defaultValue = "auto")
+    /** @since ArkPets 3.14 */ @JSONField(defaultValue = "es")
     public String       launcher_language;
     /** @since ArkPets 3.0 */ @JSONField(defaultValue = "true")
     public boolean      launcher_solid_exit;

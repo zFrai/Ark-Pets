@@ -1,0 +1,27 @@
+/** Copyright (c) 2022-2026, Harry Huang
+ * At GPL-3.0 License
+ */
+
+/*******************************************************************************
+ *                                                                             *
+ * Spanish layout adjustments                                                  *
+ * Loaded after Main.css only when the launcher language is Spanish, so that   *
+ * the longer Spanish texts fit without changing the Chinese layout.           *
+ *                                                                             *
+ ******************************************************************************/
+
+/* Sidebar menu: Spanish labels are much wider than the 2-character Chinese ones */
+.menu-btn {
+    -fx-font-size: 16px;
+    -fx-padding: 0 0 0 14px;
+}
+
+/* Dialog titles share a narrow title bar with the return button */
+.dialog-title-label {
+    -fx-font-size: 16px;
+}
+
+/* Option combo boxes: some Spanish options are longer */
+.config-field JFXComboBox {
+    -fx-pref-width: 150px;
+}

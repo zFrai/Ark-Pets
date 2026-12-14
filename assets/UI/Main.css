@@ -146,7 +146,9 @@ JFXButton>AnchorPane>SVGPath {
 
 .arklist.list-view {
     -fx-padding: 4px;
-    -fx-background-radius: 3px;
+    -fx-background-radius: 8px;
+    -fx-border-radius: 8px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.12), 8, 0, 0, 2);
 }
 
 .arklist .list-cell {
@@ -286,9 +288,10 @@ JFXSlider {
 
 .info-pane-light {
     -fx-background-color: white;
-    -fx-background-radius: 3px;
+    -fx-background-radius: 8px;
     -fx-border-color: derive(-theme-color-light, 60%);
-    -fx-border-radius: 3px;
+    -fx-border-radius: 8px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.12), 8, 0, 0, 2);
     -fx-border-width: 1.25px;
     -fx-border-style: solid;
 }
@@ -413,7 +416,7 @@ JFXSlider {
 
 .config-field HBox JFXCheckBox,
 .config-field HBox Label {
-    -fx-pref-width: 175px;
+    -fx-pref-width: 230px;
 }
 
 .config-field HBox ChoiceBox {

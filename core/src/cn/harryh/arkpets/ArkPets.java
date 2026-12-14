@@ -361,12 +361,36 @@ public class ArkPets extends InputApplicationAdaptor {
         return (pixel & 0x000000FF) > 0;
     }
 
+    /** Checks whether the system cursor is over a solid pixel of the pet.
+     * Unlike {@link #isMouseAtSolidPixel()}, this works even if the window does not receive mouse events,
+     * because it queries the global cursor position.
+     * @return {@code true} if the cursor is over a solid pixel, or if a mouse button is being held on the window.
+     */
+    private boolean isCursorOverSolidPixel() {
+        if (isMouseDragging() || Gdx.input.isTouched())
+            return true; // Keep capturing the mouse until the current click or drag ends
+        if (!WindowSystem.isMousePosAvailable())
+            return true; // Keep the original behavior if the cursor cannot be tracked
+        HWndCtrl.MousePoint cursor = WindowSystem.getMousePos();
+        int relX = cursor.x() - (int) windowPosition.now().x;
+        int relY = cursor.y() - (int) windowPosition.now().y;
+        int width = cha.camera.getWidth();
+        int height = cha.camera.getHeight();
+        if (relX < 0 || relY < 0 || relX >= width || relY >= height)
+            return false;
+        int pixel = cha.getPixel(relX, height - relY - 1);
+        return (pixel & 0x000000FF) > 0;
+    }
+
     /* WINDOW OPERATIONS */
     private void updateWindow() {
         if (hWndMine == null)
             return;
         // Transparent style
-        hWndTransparentSetter.setValue(isAlwaysTransparent);
+        // The transparent pixels of the window let the mouse pass through, so that the pet never blocks clicks
+        // on the windows below it (e.g. the taskbar or a dock). Forwarding the clicks via window messages is not
+        // reliable, since many modern apps ignore synthetic mouse messages.
+        hWndTransparentSetter.setValue(isAlwaysTransparent || !isCursorOverSolidPixel());
         if (hWndTransparentSetter.isChanged()) {
             hWndMine.setTransparent(hWndTransparentSetter.getValue());
         }

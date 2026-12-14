@@ -56,6 +56,14 @@ public class ModelItemGroup implements Collection<ModelItem> {
         ));
         ModelItemGroup result = new ModelItemGroup();
 
+        // Rule: exactly match name or appellation (e.g. "W"), so that such models come first
+        String whole = keyWords.trim().toUpperCase();
+        for (ModelItem model : this) {
+            if ((model.name != null && model.name.toUpperCase().equals(whole))
+                    || (model.appellation != null && model.appellation.toUpperCase().equals(whole)))
+                result.add(model);
+        }
+
         // Rule: match name
         for (ModelItem model : this) {
             if (!result.contains(model) && model.name != null) {

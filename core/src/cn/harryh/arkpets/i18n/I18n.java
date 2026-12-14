@@ -123,6 +123,13 @@ public final class I18n {
             return t(key);
         }
 
+        // Every key is available, since a missing translation falls back to the source text itself.
+        // FXMLLoader checks this before resolving a "%key" value, so the source language needs it too.
+        @Override
+        public boolean containsKey(String key) {
+            return key != null;
+        }
+
         @Override
         public Enumeration<String> getKeys() {
             ResourceBundle current = table;

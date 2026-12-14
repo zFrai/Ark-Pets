@@ -3,6 +3,7 @@
  */
 package cn.harryh.arkpets.assets;
 
+import cn.harryh.arkpets.i18n.I18n;
 import cn.harryh.arkpets.utils.Logger;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
@@ -147,6 +148,28 @@ public class ModelItem implements Serializable {
         } else {
             return false;
         }
+    }
+
+    /** Gets the name of the model to show to the user.
+     * When the current language is not Simplified Chinese, the {@code appellation} (the English name or
+     * code name, e.g. "W") is used instead of the Simplified Chinese {@code name}, if it is available.
+     * @return The display name.
+     */
+    @JSONField(serialize = false)
+    public String getDisplayName() {
+        if (!I18n.SOURCE.equals(I18n.getLanguage()) && appellation != null && !appellation.isBlank())
+            return appellation;
+        return name;
+    }
+
+    /** Gets the secondary name of the model, i.e. the one that is not used as {@link #getDisplayName()}.
+     * @return The secondary name, or {@code null} if it is the same as the display name.
+     */
+    @JSONField(serialize = false)
+    public String getSecondaryName() {
+        String display = getDisplayName();
+        String other = Objects.equals(display, name) ? appellation : name;
+        return Objects.equals(other, display) ? null : other;
     }
 
     @Override

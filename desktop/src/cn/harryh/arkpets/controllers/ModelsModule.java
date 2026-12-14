@@ -250,11 +250,11 @@ public final class ModelsModule implements Controller<ArkHomeFX> {
         // Model info labels
         toggleFilterPane.setOnAction(e -> infoPaneComposer.toggle(1, 0));
         toggleManagePane.setOnAction(e -> infoPaneComposer.toggle(2, 0));
-        selectedModelName.textProperty().bind(selectedModel.nameProperty);
+        selectedModelName.textProperty().bind(selectedModel.displayNameProperty);
         selectedModelAppellation.textProperty().bind(selectedModel.appellationProperty);
         selectedModelType.textProperty().bind(selectedModel.typeProperty);
         selectedModelSkinGroupName.textProperty().bind(selectedModel.skinGroupNameProperty);
-        GuiPrefabs.addTooltip(selectedModelName, selectedModel.nameProperty);
+        GuiPrefabs.addTooltip(selectedModelName, selectedModel.displayNameProperty);
         GuiPrefabs.addTooltip(selectedModelAppellation, selectedModel.appellationProperty);
         GuiPrefabs.addTooltip(selectedModelType, selectedModel.typeProperty);
         GuiPrefabs.addTooltip(selectedModelSkinGroupName, selectedModel.skinGroupNameProperty);
@@ -545,7 +545,7 @@ public final class ModelsModule implements Controller<ArkHomeFX> {
                     if (change.getElementAdded() == null && change.getElementRemoved() == null)
                         return;
                     String s = change.getElementAdded() == null ? change.getElementRemoved() : change.getElementAdded();
-                    String t = app.modelsDataset.sortTags == null ? s : app.modelsDataset.sortTags.getOrDefault(s, s);
+                    String t = getTagLabel(s);
                     for (Node node : filterPaneTagFlow.getChildren())
                         if (node instanceof Button tag && t.equals(tag.getText())) {
                             String styleFrom = change.getElementAdded() == null ? "info-tag-badge-active" : "info-tag-badge";
@@ -558,7 +558,7 @@ public final class ModelsModule implements Controller<ArkHomeFX> {
                     ArrayList<String> sortTags = new ArrayList<>(assetItemList.extract(ModelItem.PropertyExtractor.ASSET_ITEM_SORT_TAGS));
                     sortTags.sort(Comparator.naturalOrder());
                     sortTags.forEach(s -> {
-                        String t = app.modelsDataset.sortTags == null ? s : app.modelsDataset.sortTags.getOrDefault(s, s);
+                        String t = getTagLabel(s);
                         Button tag = new GuiPrefabs.ButtonBuilder()
                                 .setText(t)
                                 .setAdditionalStyleClass("info-tag-badge")
@@ -604,14 +604,18 @@ public final class ModelsModule implements Controller<ArkHomeFX> {
         });
     }
 
+    private String getTagLabel(String tag) {
+        String label = app.modelsDataset.sortTags == null ? tag : app.modelsDataset.sortTags.getOrDefault(tag, tag);
+        return I18n.t(label);
+    }
+
     private void selectCell(ModelItem model) {
         selectedModel.setModelItem(model);
         // Setup tag flow pane
         infoPaneTagFlow.getChildren().clear();
         model.sortTags.forEach(o -> {
             String s = o.toString();
-            String t = app.modelsDataset.sortTags == null ?
-                    s : app.modelsDataset.sortTags.getOrDefault(s, s);
+            String t = getTagLabel(s);
             Button tag = new GuiPrefabs.ButtonBuilder()
                     .setText(t)
                     .setAdditionalStyleClass("info-tag-badge-active")
@@ -630,7 +634,7 @@ public final class ModelsModule implements Controller<ArkHomeFX> {
         // Apply to app.config, but not to save
         app.config.character_asset = model.getLocation();
         app.config.character_files = model.assetList;
-        app.config.character_label = model.name;
+        app.config.character_label = model.getDisplayName();
     }
 
     private boolean assertModelLoaded(boolean doPopNotice) {
@@ -809,9 +813,9 @@ public final class ModelsModule implements Controller<ArkHomeFX> {
             if (empty || model == null) {
                 setContentVisible(false);
             } else {
-                name.setText(model.toString());
+                name.setText(model.getDisplayName());
                 name.setPrefSize(model.skinGroupName == null ? width : width * divide, height);
-                alias.setText(model.skinGroupName);
+                alias.setText(I18n.t(model.skinGroupName));
                 alias.setLayoutX(model.skinGroupName == null ? 0 : width * divide);
                 icon.setOpacity(app.config.character_favorites.containsKey(model.key) ? 1 : 0);
                 setId(model.getLocation());
@@ -826,6 +830,7 @@ public final class ModelsModule implements Controller<ArkHomeFX> {
         private final StringProperty typeProperty = new SimpleStringProperty();
         private final StringProperty skinGroupNameProperty = new SimpleStringProperty();
         private final StringProperty appellationProperty = new SimpleStringProperty();
+        private final StringProperty displayNameProperty = new SimpleStringProperty();
         private HashMap<String, String> sortTags;
         private ModelItem modelItem;
 
@@ -850,10 +855,11 @@ public final class ModelsModule implements Controller<ArkHomeFX> {
             if (modelItem == null) return;
             this.modelItem = modelItem;
             nameProperty.set(modelItem.name);
-            typeProperty.set(sortTags == null ?
-                    modelItem.type : sortTags.getOrDefault(modelItem.type, modelItem.type));
-            skinGroupNameProperty.set(modelItem.skinGroupName);
-            appellationProperty.set(modelItem.appellation);
+            typeProperty.set(I18n.t(sortTags == null ?
+                    modelItem.type : sortTags.getOrDefault(modelItem.type, modelItem.type)));
+            skinGroupNameProperty.set(I18n.t(modelItem.skinGroupName));
+            appellationProperty.set(modelItem.getSecondaryName());
+            displayNameProperty.set(modelItem.getDisplayName());
             favoriteProperty.invalidate();
             hasWikiProperty.invalidate();
         }
