@@ -6,6 +6,7 @@ package cn.harryh.arkpets.guitasks;
 import cn.harryh.arkpets.assets.ModelItem;
 import cn.harryh.arkpets.assets.ModelItemGroup;
 import cn.harryh.arkpets.assets.ModelsDataset;
+import cn.harryh.arkpets.i18n.I18n;
 import cn.harryh.arkpets.utils.GuiPrefabs;
 import cn.harryh.arkpets.utils.Logger;
 import javafx.concurrent.Task;
@@ -26,12 +27,12 @@ public class VerifyModelsTask extends GuiTask {
 
     @Override
     protected String getHeader() {
-        return "正在验证模型资源完整性...";
+        return I18n.t("正在验证模型资源完整性...");
     }
 
     @Override
     protected String getInitialContent() {
-        return "这可能需要数秒钟";
+        return I18n.t("这可能需要数秒钟");
     }
 
     @Override
@@ -55,14 +56,14 @@ public class VerifyModelsTask extends GuiTask {
                             // Dir missing:
                             Logger.info("Checker", "Model repo check finished (dir not integral)");
                             dialogGraphic[0] = GuiPrefabs.Icons.getIcon(GuiPrefabs.Icons.SVG_WARNING_ALT, GuiPrefabs.COLOR_WARNING);
-                            dialogHeader[0] = "已发现问题，模型资源可能不完整";
-                            dialogContent[0] = "资源 " + item.assetDir + " 不存在。重新下载模型文件可能解决此问题。";
+                            dialogHeader[0] = I18n.t("已发现问题，模型资源可能不完整");
+                            dialogContent[0] = I18n.t("资源 ") + item.assetDir + I18n.t(" 不存在。重新下载模型文件可能解决此问题。");
                         } else {
                             // Dir existing but file missing
                             Logger.info("Checker", "Model repo check finished (file not integral)");
                             dialogGraphic[0] = GuiPrefabs.Icons.getIcon(GuiPrefabs.Icons.SVG_WARNING_ALT, GuiPrefabs.COLOR_WARNING);
-                            dialogHeader[0] = "已发现问题，模型资源可能不完整";
-                            dialogContent[0] = "资源 " + item.assetDir + " 缺少部分文件。重新下载模型文件可能解决此问题。";
+                            dialogHeader[0] = I18n.t("已发现问题，模型资源可能不完整");
+                            dialogContent[0] = I18n.t("资源 ") + item.assetDir + I18n.t(" 缺少部分文件。重新下载模型文件可能解决此问题。");
                         }
                         flag = true;
                         break;
@@ -72,8 +73,8 @@ public class VerifyModelsTask extends GuiTask {
                 if (!flag) {
                     Logger.info("Checker", "Model repo check finished (okay)");
                     dialogGraphic[0] = GuiPrefabs.Icons.getIcon(GuiPrefabs.Icons.SVG_SUCCESS_ALT, GuiPrefabs.COLOR_SUCCESS);
-                    dialogHeader[0] = "模型资源是完整的。";
-                    dialogContent[0] = "这只能说明本地的模型资源是完整的，但不一定是最新的。";
+                    dialogHeader[0] = I18n.t("模型资源是完整的。");
+                    dialogContent[0] = I18n.t("这只能说明本地的模型资源是完整的，但不一定是最新的。");
                 }
                 return true;
             }
@@ -91,7 +92,7 @@ public class VerifyModelsTask extends GuiTask {
         if (style != GuiTaskStyle.HIDDEN)
             GuiPrefabs.Dialogs.createCommonDialog(parent,
                     dialogGraphic[0],
-                    "验证资源完整性",
+                    I18n.t("验证资源完整性"),
                     dialogHeader[0],
                     dialogContent[0],
                     null).show();

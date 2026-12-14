@@ -5,6 +5,7 @@ package cn.harryh.arkpets.tray;
 
 import cn.harryh.arkpets.Const;
 import cn.harryh.arkpets.concurrent.SocketData;
+import cn.harryh.arkpets.i18n.I18n;
 
 import javax.swing.*;
 import java.awt.*;
@@ -66,12 +67,12 @@ public abstract class MemberTray {
         // Ui Components must be created on the EDT. Creating them synchronously guarantees
         // that the fields are non-null once the constructor returns.
         runOnEdtAndWait(() -> {
-            optKeepAnimEn       = new JMenuItem("手动模式");
-            optKeepAnimDis      = new JMenuItem("退出手动");
-            optTransparentEn    = new JMenuItem("透明模式");
-            optTransparentDis   = new JMenuItem("取消透明");
-            optChangeStage      = new JMenuItem("切换形态");
-            optExit             = new JMenuItem("退出");
+            optKeepAnimEn       = new JMenuItem(I18n.t("手动模式"));
+            optKeepAnimDis      = new JMenuItem(I18n.t("退出手动"));
+            optTransparentEn    = new JMenuItem(I18n.t("透明模式"));
+            optTransparentDis   = new JMenuItem(I18n.t("取消透明"));
+            optChangeStage      = new JMenuItem(I18n.t("切换形态"));
+            optExit             = new JMenuItem(I18n.t("退出"));
 
             optKeepAnimEn.addActionListener(e -> onKeepAnimEn());
             optKeepAnimDis.addActionListener(e -> onKeepAnimDis());

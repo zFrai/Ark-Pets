@@ -3,6 +3,7 @@
  */
 package cn.harryh.arkpets;
 
+import cn.harryh.arkpets.i18n.I18n;
 import cn.harryh.arkpets.network.Connections;
 import cn.harryh.arkpets.utils.ArgPending;
 import cn.harryh.arkpets.utils.Logger;
@@ -28,6 +29,11 @@ public class DesktopLauncher {
         Logger.initialize(LogConfig.logDesktopPath, LogConfig.logDesktopMaxKeep);
         try {
             Logger.setLevel(Objects.requireNonNull(ArkConfig.getConfig()).logging_level);
+        } catch (Exception ignored) {
+        }
+        // Language
+        try {
+            I18n.setLanguage(Objects.requireNonNull(ArkConfig.getConfig()).launcher_language);
         } catch (Exception ignored) {
         }
         new ArgPending(LogConfig.errorArg, args) {

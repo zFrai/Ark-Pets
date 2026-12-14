@@ -9,7 +9,9 @@ It renders Spine models as interactive desktop pets, managed by a JavaFX GUI lau
 
 - **Language**: Java 17, built with Gradle (use the bundled wrapper `gradlew`)
 - **Operating System**: Windows only (macOS/Linux support is experimental)
-- **Localization**: user-facing strings and docs are written in Simplified Chinese
+- **Localization**: user-facing strings and docs are written in Simplified Chinese.
+  The Simplified Chinese source strings double as translation keys: wrap them with `I18n.t(...)`/`I18n.f(...)` in Java
+  and use `text="%..."` in FXML; translations live in `assets/lang/<lang>.properties` (currently `es`)
 
 ### Tech Stack
 
@@ -30,11 +32,11 @@ Two Gradle modules (see `settings.gradle`), root package `cn.harryh.arkpets`:
 core/     Pet runtime (libGDX app) and shared code, depended on by desktop
 desktop/  Launcher (JavaFX app), main entry classes
 assets/   Shared resources (desktop's resources directory points here)
-docs/     User-facing docs, localized under en/ and zh_CN/
+docs/     User-facing docs, localized under en/, es/ and zh_CN/
 ```
 
 > **Docs layout**:
-> `docs/en/` holds the English docs and `docs/zh_CN/` holds the Chinese docs.
+> `docs/en/` holds the English docs, `docs/es/` holds the Spanish docs and `docs/zh_CN/` holds the Chinese docs.
 > The root `README.md` is the Chinese README, and `docs/zh_CN/README.md` is a symlink to it.
 > The changelog lives at `docs/zh_CN/CHANGELOG.md` and is not localized.
 

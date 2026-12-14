@@ -3,6 +3,7 @@
  */
 package cn.harryh.arkpets.network.api;
 
+import cn.harryh.arkpets.i18n.I18n;
 import cn.harryh.arkpets.utils.Version;
 import com.alibaba.fastjson2.annotation.JSONField;
 
@@ -70,12 +71,12 @@ public class McQueryVersion extends BaseModel<McQueryVersion.McQueryVersionData>
             case 0 -> {
                 // Success, do nothing
             }
-            case 7001 -> throw new McException(code, msg, "cdk expired", "此 CDK 已经过期");
-            case 7002 -> throw new McException(code, msg, "cdk incorrect", "提供的 CDK 不正确");
-            case 7003 -> throw new McException(code, msg, "cdk exceeded usage limit", "此 CDK 已达到每日用量上限");
-            case 7004 -> throw new McException(code, msg, "cdk resource type mismatch", "此 CDK 与所下载的资源类型不匹配");
-            case 7005 -> throw new McException(code, msg, "cdk banned", "此 CDK 已经被封禁");
-            default -> throw new McException(code, msg, "unknown", "意外错误");
+            case 7001 -> throw new McException(code, msg, "cdk expired", I18n.t("此 CDK 已经过期"));
+            case 7002 -> throw new McException(code, msg, "cdk incorrect", I18n.t("提供的 CDK 不正确"));
+            case 7003 -> throw new McException(code, msg, "cdk exceeded usage limit", I18n.t("此 CDK 已达到每日用量上限"));
+            case 7004 -> throw new McException(code, msg, "cdk resource type mismatch", I18n.t("此 CDK 与所下载的资源类型不匹配"));
+            case 7005 -> throw new McException(code, msg, "cdk banned", I18n.t("此 CDK 已经被封禁"));
+            default -> throw new McException(code, msg, "unknown", I18n.t("意外错误"));
         }
     }
 

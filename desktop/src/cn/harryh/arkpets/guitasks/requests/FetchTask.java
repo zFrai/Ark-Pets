@@ -4,6 +4,7 @@
 package cn.harryh.arkpets.guitasks.requests;
 
 import cn.harryh.arkpets.guitasks.GuiTask;
+import cn.harryh.arkpets.i18n.I18n;
 import cn.harryh.arkpets.utils.GuiPrefabs;
 import javafx.scene.layout.StackPane;
 
@@ -27,7 +28,7 @@ abstract public class FetchTask extends GuiTask {
 
     @Override
     protected String getInitialContent() {
-        return "正在激活神经通路";
+        return I18n.t("正在激活神经通路");
     }
 
     @Override

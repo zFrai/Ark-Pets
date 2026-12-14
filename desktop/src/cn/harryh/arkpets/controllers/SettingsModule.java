@@ -12,6 +12,7 @@ import cn.harryh.arkpets.guitasks.GuiTask;
 import cn.harryh.arkpets.guitasks.requests.CheckAppUpdateTask;
 import cn.harryh.arkpets.guitasks.requests.DownloadAppTask;
 import cn.harryh.arkpets.guitasks.requests.McCheckAppUpdateTask;
+import cn.harryh.arkpets.i18n.I18n;
 import cn.harryh.arkpets.network.Connections;
 import cn.harryh.arkpets.network.SourceStrategy;
 import cn.harryh.arkpets.network.api.McQueryVersion;
@@ -100,6 +101,8 @@ public final class SettingsModule implements Controller<ArkHomeFX> {
     @FXML
     private ComboBox<String> configLoggingLevel;
     @FXML
+    private ComboBox<NamedItem<String>> configLanguage;
+    @FXML
     private Button exportLog;
     @FXML
     private CheckBox configAutoStartup;
@@ -164,7 +167,7 @@ public final class SettingsModule implements Controller<ArkHomeFX> {
                         new NamedItem<>("x2.0", 2f),
                         new NamedItem<>("x2.5", 2.5f),
                         new NamedItem<>("x3.0", 3.0f))
-                .selectValue(app.config.display_scale, "x" + app.config.display_scale + "（自定义）")
+                .selectValue(app.config.display_scale, "x" + app.config.display_scale + I18n.t("（自定义）"))
                 .setOnNonNullValueUpdated((observable, oldValue, newValue) -> {
                     app.config.display_scale = newValue.value();
                     app.config.save();
@@ -175,7 +178,7 @@ public final class SettingsModule implements Controller<ArkHomeFX> {
                         new NamedItem<>("45", 45),
                         new NamedItem<>("60", 60),
                         new NamedItem<>("120", 120))
-                .selectValue(app.config.display_fps, app.config.display_fps + "（自定义）")
+                .selectValue(app.config.display_fps, app.config.display_fps + I18n.t("（自定义）"))
                 .setOnNonNullValueUpdated((observable, oldValue, newValue) -> {
                     app.config.display_fps = newValue.value();
                     app.config.save();
@@ -186,22 +189,22 @@ public final class SettingsModule implements Controller<ArkHomeFX> {
     private void initConfigRendering() {
         new TabPaneSetup(configRenderTabPane, durationFast).makeResponsive();
 
-        new ComboBoxSetup<>(configCanvasColor).setItems(new NamedItem<>("透明", 0x00000000),
-                        new NamedItem<>("绿色", 0x00FF00FF),
-                        new NamedItem<>("蓝色", 0x0000FFFF),
-                        new NamedItem<>("品红色", 0xFF00FFFF))
-                .selectValue(Color.rgba8888(ArkConfig.getGdxColorFrom(app.config.canvas_color)), app.config.canvas_color + "（自定义）")
+        new ComboBoxSetup<>(configCanvasColor).setItems(new NamedItem<>(I18n.t("透明"), 0x00000000),
+                        new NamedItem<>(I18n.t("绿色"), 0x00FF00FF),
+                        new NamedItem<>(I18n.t("蓝色"), 0x0000FFFF),
+                        new NamedItem<>(I18n.t("品红色"), 0xFF00FFFF))
+                .selectValue(Color.rgba8888(ArkConfig.getGdxColorFrom(app.config.canvas_color)), app.config.canvas_color + I18n.t("（自定义）"))
                 .setOnNonNullValueUpdated((observable, oldValue, newValue) -> {
                     app.config.canvas_color = String.format("#%08X", newValue.value());
                     app.config.save();
                 });
 
-        new ComboBoxSetup<>(configCanvasCoverage).setItems(new NamedItem<>("最宽", 0.45f),
-                        new NamedItem<>("较宽", 0.65f),
-                        new NamedItem<>("标准", 0.8f),
-                        new NamedItem<>("较窄", 0.9f),
-                        new NamedItem<>("最窄", 0.95f))
-                .selectValue(app.config.canvas_coverage, app.config.canvas_coverage * 100f + "% 覆盖率（自定义）")
+        new ComboBoxSetup<>(configCanvasCoverage).setItems(new NamedItem<>(I18n.t("最宽"), 0.45f),
+                        new NamedItem<>(I18n.t("较宽"), 0.65f),
+                        new NamedItem<>(I18n.t("标准"), 0.8f),
+                        new NamedItem<>(I18n.t("较窄"), 0.9f),
+                        new NamedItem<>(I18n.t("最窄"), 0.95f))
+                .selectValue(app.config.canvas_coverage, app.config.canvas_coverage * 100f + I18n.t("% 覆盖率（自定义）"))
                 .setOnNonNullValueUpdated((observable, oldValue, newValue) -> {
                     app.config.canvas_coverage = newValue.value();
                     app.config.save();
@@ -212,65 +215,65 @@ public final class SettingsModule implements Controller<ArkHomeFX> {
                 return new ControlHelpHandbook((Labeled) configCanvasCoverage.getParent().getChildrenUnmodifiable().get(0)) {
                     @Override
                     public String getContent() {
-                        return "设置桌宠窗口边界的相对大小。更宽的边界能够防止动画溢出；更窄的边界能够防止鼠标误触。";
+                        return I18n.t("设置桌宠窗口边界的相对大小。更宽的边界能够防止动画溢出；更窄的边界能够防止鼠标误触。");
                     }
                 };
             }
         };
-        new ComboBoxSetup<>(configCanvasSamplingInterval).setItems(new NamedItem<>("极精确", 1),
-                        new NamedItem<>("精确", 4),
-                        new NamedItem<>("粗略", 16),
-                        new NamedItem<>("极粗略", 64))
-                .selectValue(app.config.canvas_sampling_interval, "间隔" + app.config.canvas_sampling_interval + "帧（自定义）")
+        new ComboBoxSetup<>(configCanvasSamplingInterval).setItems(new NamedItem<>(I18n.t("极精确"), 1),
+                        new NamedItem<>(I18n.t("精确"), 4),
+                        new NamedItem<>(I18n.t("粗略"), 16),
+                        new NamedItem<>(I18n.t("极粗略"), 64))
+                .selectValue(app.config.canvas_sampling_interval, I18n.f("间隔%s帧（自定义）", app.config.canvas_sampling_interval))
                 .setOnNonNullValueUpdated((observable, oldValue, newValue) -> {
                     app.config.canvas_sampling_interval = newValue.value();
                     app.config.save();
                 });
 
-        new ComboBoxSetup<>(configRenderOutline).setItems(new NamedItem<>("始终开启", ArkConfig.RenderOutline.ALWAYS.ordinal()),
-                        new NamedItem<>("处于前台时", ArkConfig.RenderOutline.FOCUSED.ordinal()),
-                        new NamedItem<>("点击时", ArkConfig.RenderOutline.PRESSING.ordinal()),
-                        new NamedItem<>("拖拽时", ArkConfig.RenderOutline.DRAGGING.ordinal()),
-                        new NamedItem<>("关闭", ArkConfig.RenderOutline.NEVER.ordinal()))
-                .selectValue(app.config.render_outline, "未知")
+        new ComboBoxSetup<>(configRenderOutline).setItems(new NamedItem<>(I18n.t("始终开启"), ArkConfig.RenderOutline.ALWAYS.ordinal()),
+                        new NamedItem<>(I18n.t("处于前台时"), ArkConfig.RenderOutline.FOCUSED.ordinal()),
+                        new NamedItem<>(I18n.t("点击时"), ArkConfig.RenderOutline.PRESSING.ordinal()),
+                        new NamedItem<>(I18n.t("拖拽时"), ArkConfig.RenderOutline.DRAGGING.ordinal()),
+                        new NamedItem<>(I18n.t("关闭"), ArkConfig.RenderOutline.NEVER.ordinal()))
+                .selectValue(app.config.render_outline, I18n.t("未知"))
                 .setOnNonNullValueUpdated((observable, oldValue, newValue) -> {
                     app.config.render_outline = newValue.value();
                     app.config.save();
                 });
-        new ComboBoxSetup<>(configRenderOutlineEmphasis).setItems(new NamedItem<>("始终开启", ArkConfig.RenderOutline.ALWAYS.ordinal()),
-                        new NamedItem<>("处于前台时", ArkConfig.RenderOutline.FOCUSED.ordinal()),
-                        new NamedItem<>("点击时", ArkConfig.RenderOutline.PRESSING.ordinal()),
-                        new NamedItem<>("拖拽时", ArkConfig.RenderOutline.DRAGGING.ordinal()),
-                        new NamedItem<>("关闭", ArkConfig.RenderOutline.NEVER.ordinal()))
-                .selectValue(app.config.render_outline_emphasis, "未知")
+        new ComboBoxSetup<>(configRenderOutlineEmphasis).setItems(new NamedItem<>(I18n.t("始终开启"), ArkConfig.RenderOutline.ALWAYS.ordinal()),
+                        new NamedItem<>(I18n.t("处于前台时"), ArkConfig.RenderOutline.FOCUSED.ordinal()),
+                        new NamedItem<>(I18n.t("点击时"), ArkConfig.RenderOutline.PRESSING.ordinal()),
+                        new NamedItem<>(I18n.t("拖拽时"), ArkConfig.RenderOutline.DRAGGING.ordinal()),
+                        new NamedItem<>(I18n.t("关闭"), ArkConfig.RenderOutline.NEVER.ordinal()))
+                .selectValue(app.config.render_outline_emphasis, I18n.t("未知"))
                 .setOnNonNullValueUpdated((observable, oldValue, newValue) -> {
                     app.config.render_outline_emphasis = newValue.value();
                     app.config.save();
                 });
-        new ComboBoxSetup<>(configRenderOutlineColor).setItems(new NamedItem<>("黄色", 0xFFFF00FF),
-                        new NamedItem<>("橙色", 0xFFBB00FF),
-                        new NamedItem<>("白色", 0xFFFFFFFF),
-                        new NamedItem<>("青色", 0x00FFFFFF))
-                .selectValue(Color.rgba8888(ArkConfig.getGdxColorFrom(app.config.render_outline_color)), app.config.render_outline_color + "（自定义）")
+        new ComboBoxSetup<>(configRenderOutlineColor).setItems(new NamedItem<>(I18n.t("黄色"), 0xFFFF00FF),
+                        new NamedItem<>(I18n.t("橙色"), 0xFFBB00FF),
+                        new NamedItem<>(I18n.t("白色"), 0xFFFFFFFF),
+                        new NamedItem<>(I18n.t("青色"), 0x00FFFFFF))
+                .selectValue(Color.rgba8888(ArkConfig.getGdxColorFrom(app.config.render_outline_color)), app.config.render_outline_color + I18n.t("（自定义）"))
                 .setOnNonNullValueUpdated((observable, oldValue, newValue) -> {
                     app.config.render_outline_color = String.format("#%08X", newValue.value());
                     app.config.save();
                 });
-        new ComboBoxSetup<>(configRenderOutlineColorEmphasis).setItems(new NamedItem<>("黄色", 0xFFFF00FF),
-                        new NamedItem<>("橙色", 0xFFBB00FF),
-                        new NamedItem<>("白色", 0xFFFFFFFF),
-                        new NamedItem<>("青色", 0x00FFFFFF))
-                .selectValue(Color.rgba8888(ArkConfig.getGdxColorFrom(app.config.render_outline_emphasis_color)), app.config.render_outline_emphasis_color + "（自定义）")
+        new ComboBoxSetup<>(configRenderOutlineColorEmphasis).setItems(new NamedItem<>(I18n.t("黄色"), 0xFFFF00FF),
+                        new NamedItem<>(I18n.t("橙色"), 0xFFBB00FF),
+                        new NamedItem<>(I18n.t("白色"), 0xFFFFFFFF),
+                        new NamedItem<>(I18n.t("青色"), 0x00FFFFFF))
+                .selectValue(Color.rgba8888(ArkConfig.getGdxColorFrom(app.config.render_outline_emphasis_color)), app.config.render_outline_emphasis_color + I18n.t("（自定义）"))
                 .setOnNonNullValueUpdated((observable, oldValue, newValue) -> {
                     app.config.render_outline_emphasis_color = String.format("#%08X", newValue.value());
                     app.config.save();
                 });
-        new ComboBoxSetup<>(configRenderOutlineWidth).setItems(new NamedItem<>("极细", 1f),
-                        new NamedItem<>("较细", 1.5f),
-                        new NamedItem<>("标准", 2f),
-                        new NamedItem<>("较粗", 3f),
-                        new NamedItem<>("极粗", 5f))
-                .selectValue(app.config.render_outline_width, app.config.render_outline_width + "个单位（自定义）")
+        new ComboBoxSetup<>(configRenderOutlineWidth).setItems(new NamedItem<>(I18n.t("极细"), 1f),
+                        new NamedItem<>(I18n.t("较细"), 1.5f),
+                        new NamedItem<>(I18n.t("标准"), 2f),
+                        new NamedItem<>(I18n.t("较粗"), 3f),
+                        new NamedItem<>(I18n.t("极粗"), 5f))
+                .selectValue(app.config.render_outline_width, app.config.render_outline_width + I18n.t("个单位（自定义）"))
                 .setOnNonNullValueUpdated((observable, oldValue, newValue) -> {
                     app.config.render_outline_width = newValue.value();
                     app.config.save();
@@ -279,7 +282,7 @@ public final class SettingsModule implements Controller<ArkHomeFX> {
         final int minOpacity = 10;
         GuiComponents.SliderSetup<Integer> setupRenderOpacityDim = new GuiComponents.SimpleIntegerSliderSetup(configRenderOpacityDim);
         setupRenderOpacityDim
-                .setDisplay(configRenderOpacityDimValue, "%d%%", "不透明度 (Opacity)")
+                .setDisplay(configRenderOpacityDimValue, "%d%%", I18n.t("不透明度 (Opacity)"))
                 .setRange(minOpacity, 100)
                 .setTicks(minOpacity, 100 - minOpacity)
                 .setSliderValue(app.config.opacity_dim * 100)
@@ -289,7 +292,7 @@ public final class SettingsModule implements Controller<ArkHomeFX> {
                 });
         GuiComponents.SliderSetup<Integer> setupRenderOpacityNormal = new GuiComponents.SimpleIntegerSliderSetup(configRenderOpacityNormal);
         setupRenderOpacityNormal
-                .setDisplay(configRenderOpacityNormalValue, "%d%%", "不透明度 (Opacity)")
+                .setDisplay(configRenderOpacityNormalValue, "%d%%", I18n.t("不透明度 (Opacity)"))
                 .setRange(minOpacity, 100)
                 .setTicks(minOpacity, 100 - minOpacity)
                 .setSliderValue(app.config.opacity_normal * 100)
@@ -302,11 +305,11 @@ public final class SettingsModule implements Controller<ArkHomeFX> {
         setupRenderOpacityDim.setRange(minOpacity, setupRenderOpacityNormal.getValidatedValue());
         setupRenderOpacityDim.setDisable(minOpacity >= setupRenderOpacityNormal.getValidatedValue());
 
-        new ComboBoxSetup<>(configRenderShadowColor).setItems(new NamedItem<>("禁用", 0x00000000),
-                        new NamedItem<>("轻微", 0x00000077),
-                        new NamedItem<>("标准", 0x000000BB),
-                        new NamedItem<>("重墨", 0x000000FF))
-                .selectValue(Color.rgba8888(ArkConfig.getGdxColorFrom(app.config.render_shadow_color)), app.config.render_shadow_color + "（自定义）")
+        new ComboBoxSetup<>(configRenderShadowColor).setItems(new NamedItem<>(I18n.t("禁用"), 0x00000000),
+                        new NamedItem<>(I18n.t("轻微"), 0x00000077),
+                        new NamedItem<>(I18n.t("标准"), 0x000000BB),
+                        new NamedItem<>(I18n.t("重墨"), 0x000000FF))
+                .selectValue(Color.rgba8888(ArkConfig.getGdxColorFrom(app.config.render_shadow_color)), app.config.render_shadow_color + I18n.t("（自定义）"))
                 .setOnNonNullValueUpdated((observable, oldValue, newValue) -> {
                     app.config.render_shadow_color = String.format("#%08X", newValue.value());
                     app.config.save();
@@ -323,8 +326,8 @@ public final class SettingsModule implements Controller<ArkHomeFX> {
                 return new ControlHelpHandbook((Labeled) configEnableHighQuality.getParent().getChildrenUnmodifiable().get(0)) {
                     @Override
                     public String getContent() {
-                        return "启用时，将会在阴影和描边上使用高质量滤波算法来提高渲染精度。\n" +
-                                "禁用时，桌宠将会以简单的方式渲染阴影和描边。";
+                        return I18n.t("启用时，将会在阴影和描边上使用高质量滤波算法来提高渲染精度。\n") +
+                                I18n.t("禁用时，桌宠将会以简单的方式渲染阴影和描边。");
                     }
                 };
             }
@@ -340,8 +343,8 @@ public final class SettingsModule implements Controller<ArkHomeFX> {
                 return new ControlHelpHandbook((Labeled) configEnableMipMap.getParent().getChildrenUnmodifiable().get(0)) {
                     @Override
                     public String getContent() {
-                        return "启用时，将会使用 MipMap 技术来消除由于纹理缩放导致的锯齿，但是会略微增加显存占用。\n" +
-                                "禁用时，桌宠在小分辨率渲染时可能会产生锯齿。";
+                        return I18n.t("启用时，将会使用 MipMap 技术来消除由于纹理缩放导致的锯齿，但是会略微增加显存占用。\n") +
+                                I18n.t("禁用时，桌宠在小分辨率渲染时可能会产生锯齿。");
                     }
                 };
             }
@@ -371,6 +374,15 @@ public final class SettingsModule implements Controller<ArkHomeFX> {
             level = Const.LogConfig.debug;
         configLoggingLevel.getSelectionModel().select(level);
 
+        new ComboBoxSetup<>(configLanguage).setItems(new NamedItem<>(I18n.t("跟随系统"), I18n.AUTO),
+                        new NamedItem<>("简体中文", "zh_CN"),
+                        new NamedItem<>("Español", "es"))
+                .selectValue(app.config.launcher_language == null ? I18n.AUTO : app.config.launcher_language, String.valueOf(app.config.launcher_language))
+                .setOnNonNullValueUpdated((observable, oldValue, newValue) -> {
+                    app.config.launcher_language = newValue.value();
+                    app.config.save();
+                });
+
         exportLog.setOnMouseClicked(e -> app.dialogs.popDialog("logDialog"));
 
         StartupConfig startup = StartupConfig.getInstance();
@@ -380,25 +392,25 @@ public final class SettingsModule implements Controller<ArkHomeFX> {
                 if (startup.addStartup()) {
                     GuiPrefabs.Dialogs.createCommonDialog(app.body,
                             GuiPrefabs.Icons.getIcon(GuiPrefabs.Icons.SVG_SUCCESS_ALT, GuiPrefabs.COLOR_SUCCESS),
-                            "开机自启动",
-                            "开机自启动设置成功。",
-                            "下次开机时将会自动生成您最后一次启动的桌宠。",
+                            I18n.t("开机自启动"),
+                            I18n.t("开机自启动设置成功。"),
+                            I18n.t("下次开机时将会自动生成您最后一次启动的桌宠。"),
                             null).show();
                 } else {
                     if (!startup.isStartupAvailable())
                         GuiPrefabs.Dialogs.createCommonDialog(app.body,
                                 GuiPrefabs.Icons.getIcon(GuiPrefabs.Icons.SVG_WARNING_ALT, GuiPrefabs.COLOR_WARNING),
-                                "开机自启动",
-                                "开机自启动设置失败。",
-                                "无法确认目标程序的位置，其原因和相关解决方案如下：",
-                                "为确保自启动服务的稳定性，直接打开的ArkPets的\".jar\"版启动器，是不支持配置自启动的。请使用exe版的安装包安装ArkPets后运行，或使用zip版的压缩包解压程序文件后运行。另外，当您使用错误的工作目录运行启动器时也可能出现此情况。").show();
+                                I18n.t("开机自启动"),
+                                I18n.t("开机自启动设置失败。"),
+                                I18n.t("无法确认目标程序的位置，其原因和相关解决方案如下："),
+                                I18n.t("为确保自启动服务的稳定性，直接打开的ArkPets的\".jar\"版启动器，是不支持配置自启动的。请使用exe版的安装包安装ArkPets后运行，或使用zip版的压缩包解压程序文件后运行。另外，当您使用错误的工作目录运行启动器时也可能出现此情况。")).show();
                     else
                         GuiPrefabs.Dialogs.createCommonDialog(app.body,
                                 GuiPrefabs.Icons.getIcon(GuiPrefabs.Icons.SVG_WARNING_ALT, GuiPrefabs.COLOR_WARNING),
-                                "开机自启动",
-                                "开机自启动设置失败。",
-                                "无法写入系统的启动目录，其原因可参见日志文件。",
-                                "这有可能是由于权限不足导致的。请尝试关闭反病毒软件，并以管理员权限运行启动器。").show();
+                                I18n.t("开机自启动"),
+                                I18n.t("开机自启动设置失败。"),
+                                I18n.t("无法写入系统的启动目录，其原因可参见日志文件。"),
+                                I18n.t("这有可能是由于权限不足导致的。请尝试关闭反病毒软件，并以管理员权限运行启动器。")).show();
                     configAutoStartup.setSelected(false);
                 }
             } else {
@@ -429,7 +441,7 @@ public final class SettingsModule implements Controller<ArkHomeFX> {
                 return new ControlHelpHandbook(configWindowToolwindow) {
                     @Override
                     public String getContent() {
-                        return "启用时，桌宠将以后台工具程序的样式启动，不会在任务栏中显示程序图标。禁用时，作为普通程序启动的桌宠可以被直播流软件捕获。";
+                        return I18n.t("启用时，桌宠将以后台工具程序的样式启动，不会在任务栏中显示程序图标。禁用时，作为普通程序启动的桌宠可以被直播流软件捕获。");
                     }
                 };
             }
@@ -453,7 +465,7 @@ public final class SettingsModule implements Controller<ArkHomeFX> {
                 return new ControlHelpHandbook(configTelemetry) {
                     @Override
                     public String getContent() {
-                        return "启用时，程序将定期匿名上传崩溃报告、配置偏好与性能数据（如渲染耗时、内存与 CPU 占用），用于改进使用体验和稳定性。上传内容不包含任何个人信息。如有顾虑，您可立即关闭此功能。";
+                        return I18n.t("启用时，程序将定期匿名上传崩溃报告、配置偏好与性能数据（如渲染耗时、内存与 CPU 占用），用于改进使用体验和稳定性。上传内容不包含任何个人信息。如有顾虑，您可立即关闭此功能。");
                     }
                 };
             }
@@ -463,17 +475,17 @@ public final class SettingsModule implements Controller<ArkHomeFX> {
 
     private void initNetwork() {
         BooleanProperty isMc = ((DownloadDialog) app.dialogs.getDialogController("downloadDialog")).getIsMcProperty();
-        isMc.addListener(observable -> configNetworkSource.setText(isMc.get() ? "Mirror 酱" : "公共源"));
-        configNetworkSource.setText(isMc.get() ? "Mirror 酱" : "公共源");
+        isMc.addListener(observable -> configNetworkSource.setText(isMc.get() ? I18n.t("Mirror 酱") : I18n.t("公共源")));
+        configNetworkSource.setText(isMc.get() ? I18n.t("Mirror 酱") : I18n.t("公共源"));
         configNetworkSource.setEditable(false);
         configNetworkSource.setCursor(Cursor.HAND);
         configNetworkSource.setOnMouseClicked(e -> app.dialogs.popDialog("downloadDialog"));
         configNetworkSource.setOnKeyPressed(e -> app.dialogs.popDialog("downloadDialog"));
 
-        configNetworkProxy.setPromptText("示例：0.0.0.0:0");
+        configNetworkProxy.setPromptText(I18n.t("示例：0.0.0.0:0"));
         configNetworkProxy.textProperty().addListener((observable, oldValue, newValue) -> {
             if (newValue.isEmpty()) {
-                configNetworkProxyStatus.setText("未使用代理");
+                configNetworkProxyStatus.setText(I18n.t("未使用代理"));
                 configNetworkProxyStatus.setTextFill(GuiPrefabs.COLOR_LIGHT_GRAY);
                 Logger.info("Network", "Set proxy to none");
                 setProxy("", "");
@@ -481,16 +493,16 @@ public final class SettingsModule implements Controller<ArkHomeFX> {
                 if (ipPortRegex.matcher(newValue).matches()) {
                     String[] ipPort = newValue.split(":");
                     setProxy(ipPort[0], ipPort[1]);
-                    configNetworkProxyStatus.setText("代理生效中");
+                    configNetworkProxyStatus.setText(I18n.t("代理生效中"));
                     configNetworkProxyStatus.setTextFill(GuiPrefabs.COLOR_SUCCESS);
                     Logger.info("Network", "Set proxy to host " + ipPort[0] + ", port " + ipPort[1]);
                 } else {
-                    configNetworkProxyStatus.setText("输入不合法");
+                    configNetworkProxyStatus.setText(I18n.t("输入不合法"));
                     configNetworkProxyStatus.setTextFill(GuiPrefabs.COLOR_DANGER);
                 }
             }
         });
-        configNetworkProxyStatus.setText("未使用代理");
+        configNetworkProxyStatus.setText(I18n.t("未使用代理"));
         configNetworkProxyStatus.setTextFill(GuiPrefabs.COLOR_LIGHT_GRAY);
     }
 
@@ -504,12 +516,12 @@ public final class SettingsModule implements Controller<ArkHomeFX> {
                         return;
                     JFXDialog dialog = GuiPrefabs.Dialogs.createConfirmDialog(app.body,
                             GuiPrefabs.Icons.getIcon(GuiPrefabs.Icons.SVG_INFO_ALT, GuiPrefabs.COLOR_INFO),
-                            "检查软件更新",
-                            "检测到软件有新的版本！",
-                            "当前版本 " + appVersion + " 可更新到 " + stableVersion + "\n是否要现在进行更新？",
+                            I18n.t("检查软件更新"),
+                            I18n.t("检测到软件有新的版本！"),
+                            I18n.t("当前版本 ") + appVersion + I18n.t(" 可更新到 ") + stableVersion + I18n.t("\n是否要现在进行更新？"),
                             () -> executeAppUpdate());
                     Button gotoButton = new GuiPrefabs.ButtonBuilder()
-                            .setText("访问官网")
+                            .setText(I18n.t("访问官网"))
                             .setOnAction(e -> app.popBrowser(PathConfig.urlOfficialDownloadPage))
                             .build();
                     GuiPrefabs.Dialogs.attachAction(dialog, gotoButton, 0);
@@ -522,12 +534,12 @@ public final class SettingsModule implements Controller<ArkHomeFX> {
                         return;
                     JFXDialog dialog = GuiPrefabs.Dialogs.createCommonDialog(app.body,
                             GuiPrefabs.Icons.getIcon(GuiPrefabs.Icons.SVG_SUCCESS_ALT, GuiPrefabs.COLOR_SUCCESS),
-                            "检查软件更新",
-                            "尚未发现新的正式版本。",
-                            "当前版本 " + appVersion + " 已是最新",
+                            I18n.t("检查软件更新"),
+                            I18n.t("尚未发现新的正式版本。"),
+                            I18n.t("当前版本 ") + appVersion + I18n.t(" 已是最新"),
                             null);
                     Button forceButton = new GuiPrefabs.ButtonBuilder()
-                            .setText("强制重装")
+                            .setText(I18n.t("强制重装"))
                             .setOnAction(e -> {
                                 executeAppUpdate();
                                 GuiPrefabs.Dialogs.disposeDialog(dialog);
@@ -543,9 +555,9 @@ public final class SettingsModule implements Controller<ArkHomeFX> {
                         return;
                     GuiPrefabs.Dialogs.createCommonDialog(parent,
                             GuiPrefabs.Icons.getIcon(GuiPrefabs.Icons.SVG_DANGER, GuiPrefabs.COLOR_DANGER),
-                            "检查软件更新",
-                            "服务器返回了无效的消息。",
-                            "可能是兼容性问题或服务器不可用。\n您可以访问ArkPets官网或GitHub仓库以查看是否有新版本。",
+                            I18n.t("检查软件更新"),
+                            I18n.t("服务器返回了无效的消息。"),
+                            I18n.t("可能是兼容性问题或服务器不可用。\n您可以访问ArkPets官网或GitHub仓库以查看是否有新版本。"),
                             null).show();
                 }
             }.start();
@@ -574,7 +586,7 @@ public final class SettingsModule implements Controller<ArkHomeFX> {
 
             @Override
             protected String getText() {
-                return "ArkPets 有新版本可用！点击此处进行更新~";
+                return I18n.t("ArkPets 有新版本可用！点击此处进行更新~");
             }
 
             @Override
@@ -601,7 +613,7 @@ public final class SettingsModule implements Controller<ArkHomeFX> {
 
             @Override
             protected String getText() {
-                return "当前磁盘存储空间不足，可能影响使用体验。";
+                return I18n.t("当前磁盘存储空间不足，可能影响使用体验。");
             }
         };
         insecureTlsNotice = new NoticeBar(noticeBox) {
@@ -622,7 +634,7 @@ public final class SettingsModule implements Controller<ArkHomeFX> {
 
             @Override
             protected String getText() {
-                return "TLS 证书校验已禁用，存在中间人攻击风险。\n下载内容不可信且不安全，请谨慎操作。";
+                return I18n.t("TLS 证书校验已禁用，存在中间人攻击风险。\n下载内容不可信且不安全，请谨慎操作。");
             }
         };
     }
@@ -634,12 +646,12 @@ public final class SettingsModule implements Controller<ArkHomeFX> {
                 return new ControlWarningHandbook() {
                     @Override
                     protected String getHeader() {
-                        return "当前设置的缩放倍率过高";
+                        return I18n.t("当前设置的缩放倍率过高");
                     }
 
                     @Override
                     protected String getContent() {
-                        return "过高的缩放倍率可能导致桌宠尺寸过大，从而阻碍您的正常使用，请您谨慎选择。";
+                        return I18n.t("过高的缩放倍率可能导致桌宠尺寸过大，从而阻碍您的正常使用，请您谨慎选择。");
                     }
                 };
             }
@@ -657,13 +669,13 @@ public final class SettingsModule implements Controller<ArkHomeFX> {
                 return new ControlDangerHandbook() {
                     @Override
                     protected String getHeader() {
-                        return "当前设置的最大帧率过高";
+                        return I18n.t("当前设置的最大帧率过高");
                     }
 
                     @Override
                     protected String getContent() {
                         int maxHz = Monitor.getMaxRefreshRate();
-                        return "您设置的最大帧率超过了您的显示器的最大刷新率（" + maxHz + " Hz），因此实际帧率并不会得到提高。";
+                        return I18n.t("您设置的最大帧率超过了您的显示器的最大刷新率（") + maxHz + I18n.t(" Hz），因此实际帧率并不会得到提高。");
                     }
                 };
             }
@@ -744,9 +756,9 @@ public final class SettingsModule implements Controller<ArkHomeFX> {
             Logger.warn("Updater", "Maybe auto update is not available");
             GuiPrefabs.Dialogs.createConfirmDialog(app.body,
                     GuiPrefabs.Icons.getIcon(GuiPrefabs.Icons.SVG_INFO_ALT, GuiPrefabs.COLOR_INFO),
-                    "自动更新不可用",
-                    "请您手动下载新版程序文件并进行安装",
-                    "您使用的似乎不是安装包版本的 ArkPets，或者您的系统环境存在限制，所以无法自动更新哦~ 是否前往 ArkPets 官网下载？",
+                    I18n.t("自动更新不可用"),
+                    I18n.t("请您手动下载新版程序文件并进行安装"),
+                    I18n.t("您使用的似乎不是安装包版本的 ArkPets，或者您的系统环境存在限制，所以无法自动更新哦~ 是否前往 ArkPets 官网下载？"),
                     () -> app.popBrowser(PathConfig.urlOfficialDownloadPage)).show();
         } else {
             assertDownloadSource(true, () -> new DownloadAppTask(app.body, GuiTask.GuiTaskStyle.COMMON) {

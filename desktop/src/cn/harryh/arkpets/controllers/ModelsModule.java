@@ -11,6 +11,7 @@ import cn.harryh.arkpets.guitasks.*;
 import cn.harryh.arkpets.guitasks.requests.DownloadModelDatasetTask;
 import cn.harryh.arkpets.guitasks.requests.DownloadModelsTask;
 import cn.harryh.arkpets.guitasks.requests.McCheckModelsUpdateTask;
+import cn.harryh.arkpets.i18n.I18n;
 import cn.harryh.arkpets.network.SourceStrategy;
 import cn.harryh.arkpets.network.api.McQueryVersion;
 import cn.harryh.arkpets.utils.GuiComponents.NoticeBar;
@@ -216,9 +217,9 @@ public final class ModelsModule implements Controller<ArkHomeFX> {
             if (doPopNotice) {
                 GuiPrefabs.Dialogs.createCommonDialog(app.body,
                         GuiPrefabs.Icons.getIcon(GuiPrefabs.Icons.SVG_WARNING_ALT, GuiPrefabs.COLOR_WARNING),
-                        "模型载入失败",
-                        "模型未成功载入：未找到数据集。",
-                        "模型数据集文件 " + PathConfig.fileModelsDataPath + " 可能不在工作目录下。\n请先前往 [选项] 进行模型下载。",
+                        I18n.t("模型载入失败"),
+                        I18n.t("模型未成功载入：未找到数据集。"),
+                        I18n.t("模型数据集文件 ") + PathConfig.fileModelsDataPath + I18n.t(" 可能不在工作目录下。\n请先前往 [选项] 进行模型下载。"),
                         null).show();
             }
         } catch (ModelsDataset.DatasetKeyException e) {
@@ -226,18 +227,18 @@ public final class ModelsModule implements Controller<ArkHomeFX> {
             if (doPopNotice)
                 GuiPrefabs.Dialogs.createCommonDialog(app.body,
                         GuiPrefabs.Icons.getIcon(GuiPrefabs.Icons.SVG_WARNING_ALT, GuiPrefabs.COLOR_WARNING),
-                        "模型载入失败",
-                        "模型未成功载入：数据集解析失败。",
-                        "模型数据集可能不完整，或无法被启动器正确识别。请尝试更新模型或更新软件。",
+                        I18n.t("模型载入失败"),
+                        I18n.t("模型未成功载入：数据集解析失败。"),
+                        I18n.t("模型数据集可能不完整，或无法被启动器正确识别。请尝试更新模型或更新软件。"),
                         null).show();
         } catch (IOException e) {
             Logger.error("ModelManager", "Failed to initialize model dataset due to unknown reasons, details see below.", e);
             if (doPopNotice)
                 GuiPrefabs.Dialogs.createCommonDialog(app.body,
                         GuiPrefabs.Icons.getIcon(GuiPrefabs.Icons.SVG_WARNING_ALT, GuiPrefabs.COLOR_WARNING),
-                        "模型载入失败",
-                        "模型未成功载入：发生意外错误。",
-                        "失败原因概要：" + e.getLocalizedMessage(),
+                        I18n.t("模型载入失败"),
+                        I18n.t("模型未成功载入：发生意外错误。"),
+                        I18n.t("失败原因概要：") + e.getLocalizedMessage(),
                         null).show();
         }
         if (mngBtnComposer.getActivatedId() != 0)
@@ -274,11 +275,11 @@ public final class ModelsModule implements Controller<ArkHomeFX> {
             app.config.save();
         });
         modelFavoriteIconFill.visibleProperty().bind(selectedModel.getFavoriteProperty());
-        GuiPrefabs.addTooltip(modelFavorite, "收藏");
+        GuiPrefabs.addTooltip(modelFavorite, I18n.t("收藏"));
     }
 
     private void initModelSearch() {
-        searchModelInput.setPromptText("输入关键字");
+        searchModelInput.setPromptText(I18n.t("输入关键字"));
         searchModelInput.setOnKeyPressed(e -> {
             if (e.getCode().getName().equals(KeyCode.ENTER.getName()))
                 modelSearch(searchModelInput.getText());
@@ -354,7 +355,7 @@ public final class ModelsModule implements Controller<ArkHomeFX> {
 
             @Override
             protected String getText() {
-                return "模型库版本太旧，可能不被软件兼容，请您重新下载模型。";
+                return I18n.t("模型库版本太旧，可能不被软件兼容，请您重新下载模型。");
             }
         };
         datasetTooHighVerNotice = new NoticeBar(noticeBox) {
@@ -370,7 +371,7 @@ public final class ModelsModule implements Controller<ArkHomeFX> {
 
             @Override
             protected String getText() {
-                return "软件版本太旧，可能不被模型库兼容，建议您更新软件。";
+                return I18n.t("软件版本太旧，可能不被模型库兼容，建议您更新软件。");
             }
 
             @Override
@@ -420,9 +421,9 @@ public final class ModelsModule implements Controller<ArkHomeFX> {
                     Logger.error("ModelManager", "All approaches to check model repo update failed");
                     GuiPrefabs.Dialogs.createCommonDialog(app.body,
                             GuiPrefabs.Icons.getIcon(GuiPrefabs.Icons.SVG_DANGER, GuiPrefabs.COLOR_DANGER),
-                            "检查模型更新",
-                            "尝试了两种渠道都未能检查更新",
-                            "这可能是网络原因导致的，详情参见日志。",
+                            I18n.t("检查模型更新"),
+                            I18n.t("尝试了两种渠道都未能检查更新"),
+                            I18n.t("这可能是网络原因导致的，详情参见日志。"),
                             null).show();
                 });
             });
@@ -477,7 +478,7 @@ public final class ModelsModule implements Controller<ArkHomeFX> {
             ModelItemGroup searched = filtered.searchByKeyWords(keyWords);
             long tEnd = System.nanoTime();
             int curSize = searched.size();
-            searchModelStatus.setText((rawSize == curSize ? rawSize : curSize + " / " + rawSize) + " 个模型");
+            searchModelStatus.setText((rawSize == curSize ? rawSize : curSize + " / " + rawSize) + I18n.t(" 个模型"));
             targetList.clear();
             targetList.setAll(searched);
             Logger.info("ModelManager", "Search \"%s\" (%d results, %.1f ms)"
@@ -531,9 +532,9 @@ public final class ModelsModule implements Controller<ArkHomeFX> {
                     if (doPopNotice)
                         GuiPrefabs.Dialogs.createCommonDialog(app.body,
                                 GuiPrefabs.Icons.getIcon(GuiPrefabs.Icons.SVG_WARNING_ALT, GuiPrefabs.COLOR_WARNING),
-                                "模型载入失败",
-                                "模型未成功载入：读取模型列表失败。",
-                                "失败原因概要：" + ex.getLocalizedMessage(),
+                                I18n.t("模型载入失败"),
+                                I18n.t("模型未成功载入：读取模型列表失败。"),
+                                I18n.t("失败原因概要：") + ex.getLocalizedMessage(),
                                 null).show();
                 }
 
@@ -598,7 +599,7 @@ public final class ModelsModule implements Controller<ArkHomeFX> {
             if (willGc)
                 System.gc();
             Logger.info("ModelManager", "Reloaded");
-            if (doPopNotice) app.toast.showText("已载入 " + modelCount + " 个模型",
+            if (doPopNotice) app.toast.showText(I18n.t("已载入 ") + modelCount + I18n.t(" 个模型"),
                     GuiPrefabs.Icons.getIcon(GuiPrefabs.Icons.SVG_CHECK, GuiPrefabs.COLOR_SUCCESS), durationLong);
         });
     }
@@ -638,9 +639,9 @@ public final class ModelsModule implements Controller<ArkHomeFX> {
             if (doPopNotice)
                 GuiPrefabs.Dialogs.createCommonDialog(app.body,
                         GuiPrefabs.Icons.getIcon(GuiPrefabs.Icons.SVG_WARNING_ALT, GuiPrefabs.COLOR_WARNING),
-                        "未能加载模型",
-                        "请确保模型加载成功后再进行此操作。",
-                        "请先在[选项]中进行模型下载。\n如您已下载模型，请尝试点击[重载]按钮。",
+                        I18n.t("未能加载模型"),
+                        I18n.t("请确保模型加载成功后再进行此操作。"),
+                        I18n.t("请先在[选项]中进行模型下载。\n如您已下载模型，请尝试点击[重载]按钮。"),
                         null).show();
             return false;
         } else {
@@ -731,23 +732,23 @@ public final class ModelsModule implements Controller<ArkHomeFX> {
             return;
         // Compare the remote models dataset and the local models dataset by their MD5
         String localMD5 = IOUtils.FileUtil.getMD5(new File(PathConfig.fileModelsDataPath));
-        String detail = "本地摘要值：" + localMD5 + "\n远程摘要值：" + remoteMD5;
+        String detail = I18n.t("本地摘要值：") + localMD5 + I18n.t("\n远程摘要值：") + remoteMD5;
         if (localMD5.equals(remoteMD5)) {
             // Same result: no update
             Logger.info("ModelManager", "Model repo version check finished (up-to-dated)");
             GuiPrefabs.Dialogs.createCommonDialog(app.body,
                     GuiPrefabs.Icons.getIcon(GuiPrefabs.Icons.SVG_SUCCESS_ALT, GuiPrefabs.COLOR_SUCCESS),
-                    "检查模型更新",
-                    "无需进行模型库更新",
-                    "本地模型库的版本与远程模型库的一致。",
-                    "提示：远程模型库的版本不一定和游戏官方同步更新。\n\n" + detail).show();
+                    I18n.t("检查模型更新"),
+                    I18n.t("无需进行模型库更新"),
+                    I18n.t("本地模型库的版本与远程模型库的一致。"),
+                    I18n.t("提示：远程模型库的版本不一定和游戏官方同步更新。\n\n") + detail).show();
         } else {
             // Different result: has update
             GuiPrefabs.Dialogs.createCommonDialog(app.body,
                     GuiPrefabs.Icons.getIcon(GuiPrefabs.Icons.SVG_INFO_ALT, GuiPrefabs.COLOR_INFO),
-                    "检查模型更新",
-                    "模型库似乎有更新！",
-                    "您可以 [重新下载] 模型，以更新模型库版本。",
+                    I18n.t("检查模型更新"),
+                    I18n.t("模型库似乎有更新！"),
+                    I18n.t("您可以 [重新下载] 模型，以更新模型库版本。"),
                     detail).show();
             Logger.info("ModelManager", "Model repo version check finished (not up-to-dated)");
         }

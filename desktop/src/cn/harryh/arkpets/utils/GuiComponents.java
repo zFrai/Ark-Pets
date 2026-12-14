@@ -4,6 +4,7 @@
 package cn.harryh.arkpets.utils;
 
 import cn.harryh.arkpets.Const;
+import cn.harryh.arkpets.i18n.I18n;
 import com.jfoenix.controls.JFXButton;
 import com.jfoenix.controls.JFXTreeTableColumn;
 import javafx.animation.KeyFrame;
@@ -558,7 +559,7 @@ public class GuiComponents {
 
         @Override
         public String getTitle() {
-            return "无效配置";
+            return I18n.t("无效配置");
         }
 
         @Override
@@ -575,7 +576,7 @@ public class GuiComponents {
 
         @Override
         public String getTitle() {
-            return "临界警告";
+            return I18n.t("临界警告");
         }
 
         @Override
@@ -595,7 +596,7 @@ public class GuiComponents {
 
         @Override
         public String getTitle() {
-            return "选项说明";
+            return I18n.t("选项说明");
         }
 
         @Override
@@ -797,7 +798,7 @@ public class GuiComponents {
         /** Show a toast with undo button.
          */
         public void showUndo(String text, Runnable undoPressed, Runnable onDismissed, Duration time) {
-            buildToast(text, null, "撤销", null, () -> {
+            buildToast(text, null, I18n.t("撤销"), null, () -> {
                 line.stop();
                 undoPressed.run();
             }, null);
@@ -807,7 +808,7 @@ public class GuiComponents {
         /** Show a toast with undo button and custom icon.
          */
         public void showUndo(String text, Runnable undoPressed, Runnable onDismissed, SVGPath icon, Duration time) {
-            buildToast(text, null, "撤销", null, () -> {
+            buildToast(text, null, I18n.t("撤销"), null, () -> {
                 line.stop();
                 undoPressed.run();
             }, icon);

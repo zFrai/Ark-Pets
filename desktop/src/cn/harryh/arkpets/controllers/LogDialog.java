@@ -6,6 +6,7 @@ package cn.harryh.arkpets.controllers;
 import cn.harryh.arkpets.ArkHomeFX;
 import cn.harryh.arkpets.guitasks.GuiTask;
 import cn.harryh.arkpets.guitasks.ZipTask;
+import cn.harryh.arkpets.i18n.I18n;
 import cn.harryh.arkpets.utils.GuiComponents;
 import cn.harryh.arkpets.utils.GuiPrefabs;
 import cn.harryh.arkpets.utils.IOUtils.FileUtil;
@@ -138,24 +139,24 @@ public final class LogDialog implements DialogController<ArkHomeFX> {
 
     private void prepareTable() {
         new GuiComponents.TreeTableColumnSetup<LogItem, String>()
-                .setText("文件名")
+                .setText(I18n.t("文件名"))
                 .setReorderable(false)
                 .setValueExtractor(logItem -> logItem.name)
                 .attachTo(logView);
         new GuiComponents.TreeTableColumnSetup<LogItem, HumanSize>()
-                .setText("大小")
+                .setText(I18n.t("大小"))
                 .setReorderable(false)
                 .setValueExtractor(logItem -> new HumanSize(logItem.size, !logItem.isAvailable()))
                 .attachTo(logView);
         new GuiComponents.TreeTableColumnSetup<LogItem, HumanInstant>()
-                .setText("更新时间")
+                .setText(I18n.t("更新时间"))
                 .setReorderable(false)
                 .setValueExtractor(logItem -> new HumanInstant(logItem.modifiedTime, !logItem.isAvailable()))
                 .attachTo(logView);
 
-        LogItem coreLogRoot = new LogItem("桌宠日志");
-        LogItem desktopLogRoot = new LogItem("启动器日志");
-        LogItem jvmCrashLogRoot = new LogItem("JVM 崩溃日志");
+        LogItem coreLogRoot = new LogItem(I18n.t("桌宠日志"));
+        LogItem desktopLogRoot = new LogItem(I18n.t("启动器日志"));
+        LogItem jvmCrashLogRoot = new LogItem(I18n.t("JVM 崩溃日志"));
         coreLogRoot.setChildren(coreLogList);
         desktopLogRoot.setChildren(desktopLogList);
         jvmCrashLogRoot.setChildren(jvmCrashLogList);
@@ -214,10 +215,10 @@ public final class LogDialog implements DialogController<ArkHomeFX> {
                     treeItem -> treeItem.getValue().isAvailable()
             ).size();
             if (selectedSize > 0) {
-                logSelectedCount.setText("已选择 " + selectedSize + " 个文件");
+                logSelectedCount.setText(I18n.f("已选择 %s 个文件", selectedSize));
             } else {
                 selectLog(null);
-                logSelectedCount.setText("未选择任何文件");
+                logSelectedCount.setText(I18n.t("未选择任何文件"));
             }
         });
 
@@ -252,7 +253,7 @@ public final class LogDialog implements DialogController<ArkHomeFX> {
         ));
 
         selectLog(null);
-        logSelectedCount.setText("未选择任何文件");
+        logSelectedCount.setText(I18n.t("未选择任何文件"));
     }
 
     private void selectLog(LogItem item) {
@@ -260,21 +261,21 @@ public final class LogDialog implements DialogController<ArkHomeFX> {
             List.of(logName, logSize, logCreatedTime, logModifiedTime, logSummary).forEach(label -> label.setText(""));
             return;
         }
-        logName.setText("文件名：" + item.name);
-        logSize.setText("大小：" + StringUtils.getFormattedSizeString(item.size));
-        logCreatedTime.setText("创建于：" + StringUtils.getSimpleTimeString(item.createdTime));
-        logModifiedTime.setText("更新于：" + StringUtils.getSimpleTimeString(item.modifiedTime));
+        logName.setText(I18n.t("文件名：") + item.name);
+        logSize.setText(I18n.t("大小：") + StringUtils.getFormattedSizeString(item.size));
+        logCreatedTime.setText(I18n.t("创建于：") + StringUtils.getSimpleTimeString(item.createdTime));
+        logModifiedTime.setText(I18n.t("更新于：") + StringUtils.getSimpleTimeString(item.modifiedTime));
 
         if (item.size > 4 << 20) // 4 MB
-            logSummary.setText("此文件较大，已禁用分析");
+            logSummary.setText(I18n.t("此文件较大，已禁用分析"));
         else {
             try {
                 String content = FileUtil.readString(item.file, "UTF-8");
                 int errors = StringUtils.countMatches(content, "\\[ERROR\\]");
                 int warnings = StringUtils.countMatches(content, "\\[WARN\\]");
-                logSummary.setText("包含 " + warnings + " 个警告，" + errors + " 个错误");
+                logSummary.setText(I18n.f("包含 %s 个警告，%s 个错误", warnings, errors));
             } catch (IOException e) {
-                logSummary.setText("无法分析此文件");
+                logSummary.setText(I18n.t("无法分析此文件"));
             }
         }
     }

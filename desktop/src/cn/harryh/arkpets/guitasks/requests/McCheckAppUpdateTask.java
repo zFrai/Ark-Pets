@@ -3,6 +3,7 @@
  */
 package cn.harryh.arkpets.guitasks.requests;
 
+import cn.harryh.arkpets.i18n.I18n;
 import cn.harryh.arkpets.utils.StringUtils;
 import com.alibaba.fastjson2.JSONObject;
 import javafx.scene.layout.StackPane;
@@ -26,7 +27,7 @@ public class McCheckAppUpdateTask extends FetchAsDataTask {
 
     @Override
     protected String getHeader() {
-        return "正在与 Mirror 酱建立联系";
+        return I18n.t("正在与 Mirror 酱建立联系");
     }
 
     @Override

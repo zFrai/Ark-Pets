@@ -3,6 +3,7 @@
  */
 package cn.harryh.arkpets.guitasks;
 
+import cn.harryh.arkpets.i18n.I18n;
 import javafx.scene.layout.StackPane;
 
 import static cn.harryh.arkpets.Const.PathConfig;
@@ -15,11 +16,11 @@ public class UnzipModelsTask extends UnzipTask {
 
     @Override
     protected String getHeader() {
-        return "正在解压模型资源文件...";
+        return I18n.t("正在解压模型资源文件...");
     }
 
     @Override
     protected String getInitialContent() {
-        return "这可能需要十几秒";
+        return I18n.t("这可能需要十几秒");
     }
 }

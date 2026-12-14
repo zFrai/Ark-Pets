@@ -3,6 +3,7 @@
  */
 package cn.harryh.arkpets;
 
+import cn.harryh.arkpets.i18n.I18n;
 import cn.harryh.arkpets.platform.WindowSystem;
 import cn.harryh.arkpets.telemetry.CorePerformanceSampler;
 import cn.harryh.arkpets.telemetry.HeartbeatSession;
@@ -53,6 +54,8 @@ public class EmbeddedLauncher {
             Logger.setLevel(appConfig.logging_level);
         } catch (Exception ignored) {
         }
+        // Language
+        I18n.setLanguage(appConfig.launcher_language);
         new ArgPending(LogConfig.errorArg, args) {
             protected void process(String command, String addition) {
                 Logger.setLevel(Logger.ERROR);

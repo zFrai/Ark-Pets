@@ -4,6 +4,7 @@
 package cn.harryh.arkpets.guitasks.requests;
 
 import cn.harryh.arkpets.Const;
+import cn.harryh.arkpets.i18n.I18n;
 import cn.harryh.arkpets.network.SourceStrategy;
 import cn.harryh.arkpets.network.api.AppQueryVersion;
 import cn.harryh.arkpets.utils.GuiPrefabs;
@@ -39,7 +40,7 @@ public class CheckAppUpdateTask extends FetchAsDataTask {
 
     @Override
     protected String getHeader() {
-        return "正在下载软件版本信息...";
+        return I18n.t("正在下载软件版本信息...");
     }
 
     @Override

@@ -3,6 +3,7 @@
  */
 package cn.harryh.arkpets.guitasks;
 
+import cn.harryh.arkpets.i18n.I18n;
 import cn.harryh.arkpets.utils.GuiPrefabs;
 import cn.harryh.arkpets.utils.IOUtils;
 import cn.harryh.arkpets.utils.Logger;
@@ -38,12 +39,12 @@ public class ZipTask extends GuiTask {
 
     @Override
     protected String getHeader() {
-        return "正在创建压缩文件...";
+        return I18n.t("正在创建压缩文件...");
     }
 
     @Override
     protected String getInitialContent() {
-        return "这可能需要一些时间";
+        return I18n.t("这可能需要一些时间");
     }
 
     @Override
@@ -70,9 +71,9 @@ public class ZipTask extends GuiTask {
     protected void onSucceeded(boolean result) {
         GuiPrefabs.Dialogs.createCommonDialog(parent,
                 GuiPrefabs.Icons.getIcon(GuiPrefabs.Icons.SVG_SUCCESS_ALT, GuiPrefabs.COLOR_SUCCESS),
-                "导出",
-                "已成功导出为压缩包",
-                "压缩包文件已被保存到：\n" + new File(zipPath).getAbsolutePath(),
+                I18n.t("导出"),
+                I18n.t("已成功导出为压缩包"),
+                I18n.t("压缩包文件已被保存到：\n") + new File(zipPath).getAbsolutePath(),
                 null).show();
     }
 }

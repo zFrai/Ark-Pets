@@ -7,6 +7,7 @@ import cn.harryh.arkpets.Const;
 import cn.harryh.arkpets.concurrent.ProcessPool;
 import cn.harryh.arkpets.guitasks.GuiTask;
 import cn.harryh.arkpets.guitasks.ZipTask;
+import cn.harryh.arkpets.i18n.I18n;
 import cn.harryh.arkpets.network.Connections;
 import cn.harryh.arkpets.network.api.McQueryVersion;
 import com.jfoenix.controls.*;
@@ -422,8 +423,8 @@ public class GuiPrefabs {
             JFXDialog dialog = Dialogs.createCenteredDialog(parent, false);
 
             VBox content = new VBox();
-            Label h2 = Dialogs.getPrefabsH2("啊哦~ ArkPets启动器抛出了一个异常。");
-            Label h3 = Dialogs.getPrefabsH3("请重试操作，或查看帮助文档与日志。如需联系开发者，请提供下述信息：");
+            Label h2 = Dialogs.getPrefabsH2(I18n.t("啊哦~ ArkPets启动器抛出了一个异常。"));
+            Label h3 = Dialogs.getPrefabsH3(I18n.t("请重试操作，或查看帮助文档与日志。如需联系开发者，请提供下述信息："));
             content.setSpacing(5);
             content.getChildren().add(h2);
             content.getChildren().add(new Separator());
@@ -441,11 +442,11 @@ public class GuiPrefabs {
             content.getChildren().add(textArea);
 
             JFXDialogLayout layout = new JFXDialogLayout();
-            layout.setHeading(Dialogs.getHeading(Icons.getIcon(Icons.SVG_DANGER, COLOR_DANGER), "发生异常", COLOR_DANGER));
+            layout.setHeading(Dialogs.getHeading(Icons.getIcon(Icons.SVG_DANGER, COLOR_DANGER), I18n.t("发生异常"), COLOR_DANGER));
             layout.setBody(content);
 
             JFXButton exportButton = new JFXButton();
-            exportButton.setText("导出日志");
+            exportButton.setText(I18n.t("导出日志"));
             exportButton.setTextFill(COLOR_WHITE);
             exportButton.setStyle("-fx-font-size:13px;-fx-background-color:" + toWebColor(COLOR_INFO));
             exportButton.setOnAction(ev -> {
@@ -486,60 +487,60 @@ public class GuiPrefabs {
             dialog.setContent(layout);
 
             if (e instanceof ProcessPool.UnexpectedExitCodeException) {
-                h2.setText("检测到桌宠异常退出");
-                h3.setText("桌宠运行时异常退出。您可以稍后重试或查看日志文件。");
+                h2.setText(I18n.t("检测到桌宠异常退出"));
+                h3.setText(I18n.t("桌宠运行时异常退出。您可以稍后重试或查看日志文件。"));
             } else if (e instanceof FileNotFoundException) {
-                h3.setText("未找到指定的文件或目录，请稍后重试。详细信息：");
+                h3.setText(I18n.t("未找到指定的文件或目录，请稍后重试。详细信息："));
             } else if (e instanceof Connections.HttpStatusCodeException ex) {
-                h2.setText("神经递质接收异常");
+                h2.setText(I18n.t("神经递质接收异常"));
                 switch (ex.getCode() / 100) {
-                    case 3 -> h3.setText("请求的网络地址被重定向转移。详细信息：");
+                    case 3 -> h3.setText(I18n.t("请求的网络地址被重定向转移。详细信息："));
                     case 4 -> {
-                        h3.setText("可能是客户端引发的网络错误，详细信息：");
+                        h3.setText(I18n.t("可能是客户端引发的网络错误，详细信息："));
                         switch (ex.getCode()) {
-                            case 400 -> h3.setText("(400)非法请求。详细信息：");
-                            case 401 -> h3.setText("(401)访问未授权。详细信息：");
-                            case 403 -> h3.setText("(403)访问被拒绝。详细信息：");
-                            case 404 -> h3.setText("(404)找不到要访问的目标。详细信息：");
-                            case 429 -> h3.setText("(429)请求过于频繁。详细信息：");
+                            case 400 -> h3.setText(I18n.t("(400)非法请求。详细信息："));
+                            case 401 -> h3.setText(I18n.t("(401)访问未授权。详细信息："));
+                            case 403 -> h3.setText(I18n.t("(403)访问被拒绝。详细信息："));
+                            case 404 -> h3.setText(I18n.t("(404)找不到要访问的目标。详细信息："));
+                            case 429 -> h3.setText(I18n.t("(429)请求过于频繁。详细信息："));
                         }
                     }
                     case 5 -> {
-                        h3.setText("可能是服务器引发的网络错误，详细信息：");
+                        h3.setText(I18n.t("可能是服务器引发的网络错误，详细信息："));
                         switch (ex.getCode()) {
-                            case 500 -> h3.setText("(500)服务器内部故障，请稍后重试。详细信息：");
-                            case 502 -> h3.setText("(502)服务器网关故障，请稍后重试。详细信息：");
-                            case 503 -> h3.setText("(503)服务器暂不可用，请稍后重试。详细信息：");
+                            case 500 -> h3.setText(I18n.t("(500)服务器内部故障，请稍后重试。详细信息："));
+                            case 502 -> h3.setText(I18n.t("(502)服务器网关故障，请稍后重试。详细信息："));
+                            case 503 -> h3.setText(I18n.t("(503)服务器暂不可用，请稍后重试。详细信息："));
                         }
                     }
                 }
             } else if (e instanceof McQueryVersion.McException) {
-                h2.setText("Mirror 酱拒绝了你");
+                h2.setText(I18n.t("Mirror 酱拒绝了你"));
                 h3.setText(e.getLocalizedMessage());
             } else if (e instanceof UnknownHostException) {
-                h2.setText("无法建立神经连接");
-                h3.setText("找不到服务器地址。可能是因为网络未连接或DNS解析失败，请尝试更换网络环境、检查防火墙和代理设置。");
+                h2.setText(I18n.t("无法建立神经连接"));
+                h3.setText(I18n.t("找不到服务器地址。可能是因为网络未连接或DNS解析失败，请尝试更换网络环境、检查防火墙和代理设置。"));
             } else if (e instanceof ConnectException) {
-                h2.setText("无法建立神经连接");
-                h3.setText("在建立连接时发生了问题。请尝试更换网络环境、检查防火墙和代理设置。");
+                h2.setText(I18n.t("无法建立神经连接"));
+                h3.setText(I18n.t("在建立连接时发生了问题。请尝试更换网络环境、检查防火墙和代理设置。"));
             } else if (e instanceof SocketException) {
-                h2.setText("无法建立神经连接");
-                h3.setText("在访问套接字时发生了问题。请尝试更换网络环境、检查防火墙和代理设置。");
+                h2.setText(I18n.t("无法建立神经连接"));
+                h3.setText(I18n.t("在访问套接字时发生了问题。请尝试更换网络环境、检查防火墙和代理设置。"));
             } else if (e instanceof SocketTimeoutException) {
-                h2.setText("神经递质接收异常");
-                h3.setText("接收数据超时。请尝试更换网络环境、检查防火墙和代理设置。");
+                h2.setText(I18n.t("神经递质接收异常"));
+                h3.setText(I18n.t("接收数据超时。请尝试更换网络环境、检查防火墙和代理设置。"));
             } else if (e instanceof SSLException) {
-                h2.setText("无法建立安全的神经连接");
-                h3.setText("SSL证书错误，请检查代理设置、系统时间及证书信任链。");
+                h2.setText(I18n.t("无法建立安全的神经连接"));
+                h3.setText(I18n.t("SSL证书错误，请检查代理设置、系统时间及证书信任链。"));
             } else if (e instanceof ZipException) {
-                h3.setText("压缩文件相关错误。可能是文件不完整或已损坏，请稍后重试。");
+                h3.setText(I18n.t("压缩文件相关错误。可能是文件不完整或已损坏，请稍后重试。"));
             }
             return dialog;
         }
 
         private static Button createUploadButton(StackPane parent, JFXDialog dialog, Throwable e) {
             JFXButton uploadButton = new JFXButton();
-            uploadButton.setText("上传日志");
+            uploadButton.setText(I18n.t("上传日志"));
             uploadButton.setTextFill(COLOR_WHITE);
             uploadButton.setStyle("-fx-font-size:13px;-fx-background-color:" + toWebColor(COLOR_INFO));
             uploadButton.setOnAction(ev -> {
@@ -555,35 +556,35 @@ public class GuiPrefabs {
                     Logger.info("ErrorDialog", "Logs not uploaded, no log file to upload");
                     createCommonDialog(parent,
                             Icons.getIcon(Icons.SVG_WARNING, COLOR_WARNING),
-                            "上传日志",
-                            "没有可上传的日志文件",
-                            "未找到本次错误的日志文件。您可尝试其他方式反馈问题。",
+                            I18n.t("上传日志"),
+                            I18n.t("没有可上传的日志文件"),
+                            I18n.t("未找到本次错误的日志文件。您可尝试其他方式反馈问题。"),
                             null).show();
                     return;
                 }
 
                 JFXDialog confirmDialog = createConfirmDialog(parent,
                         Icons.getIcon(Icons.SVG_INFO_ALT, COLOR_INFO),
-                        "上传日志",
-                        "是否确认上传日志？",
-                        "我们将上传本次错误的日志给开发团队，以便诊断问题。\n您有机会在上传之前检查下述文件的内容。",
+                        I18n.t("上传日志"),
+                        I18n.t("是否确认上传日志？"),
+                        I18n.t("我们将上传本次错误的日志给开发团队，以便诊断问题。\n您有机会在上传之前检查下述文件的内容。"),
                         String.join("\n", pathList.stream().map(path -> new File(path).getAbsolutePath()).toList()),
                         () -> {
                             if (SentryHelper.captureLogFeedback(pathList)) {
                                 disposeDialog(dialog);
                                 createCommonDialog(parent,
                                         Icons.getIcon(Icons.SVG_SUCCESS_ALT, COLOR_SUCCESS),
-                                        "上传日志",
-                                        "日志已提交上传",
-                                        "感谢您的反馈！日志将在后台上传，网络异常时可能失败或延迟。",
+                                        I18n.t("上传日志"),
+                                        I18n.t("日志已提交上传"),
+                                        I18n.t("感谢您的反馈！日志将在后台上传，网络异常时可能失败或延迟。"),
                                         null).show();
                             } else {
                                 Logger.warn("ErrorDialog", "Logs not uploaded, failed to submit them to the Sentry SDK");
                                 createCommonDialog(parent,
                                         Icons.getIcon(Icons.SVG_WARNING, COLOR_WARNING),
-                                        "上传日志",
-                                        "日志上传失败",
-                                        "由于内部错误，无法上传日志。请您稍后重试或改用“导出日志”。",
+                                        I18n.t("上传日志"),
+                                        I18n.t("日志上传失败"),
+                                        I18n.t("由于内部错误，无法上传日志。请您稍后重试或改用“导出日志”。"),
                                         null).show();
                             }
                         });
@@ -643,7 +644,7 @@ public class GuiPrefabs {
 
         public static Button getOkayButton(JFXDialog dialog, EventHandler<ActionEvent> afterAction) {
             return new ButtonBuilder()
-                    .setText("确 认")
+                    .setText(I18n.t("确 认"))
                     .setTextColor(COLOR_WHITE)
                     .setBackgroundColor(COLOR_INFO)
                     .setFontSize(13)
@@ -657,7 +658,7 @@ public class GuiPrefabs {
 
         public static Button getCancelButton(JFXDialog dialog, EventHandler<ActionEvent> afterAction) {
             return new ButtonBuilder()
-                    .setText("取 消")
+                    .setText(I18n.t("取 消"))
                     .setTextColor(COLOR_WHITE)
                     .setBackgroundColor(COLOR_INFO)
                     .setFontSize(13)
