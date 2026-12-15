@@ -28,6 +28,10 @@ public final class HeartbeatSession<T> {
         T create(long startTime, boolean stopped);
     }
 
+    /** Starts a session: writes a first heartbeat to the write-ahead log, then one periodically on a background thread.
+     * @param codec The codec of the heartbeat.
+     * @param factory Creates each heartbeat.
+     */
     public HeartbeatSession(WalCodec<T> codec, HeartbeatFactory<T> factory) {
         this.codec = codec;
         this.factory = factory;

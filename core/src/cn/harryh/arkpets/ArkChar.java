@@ -37,8 +37,11 @@ import static cn.harryh.arkpets.Const.*;
 import static java.io.File.separator;
 
 
+/** The character of a pet: its Spine skeleton, animations and rendering, and the camera that fits the window to it. */
 public class ArkChar {
+    /** The camera whose size is the size of the window. */
     protected final DynamicOrthographicCamara camera;
+    /** The position of the skeleton in the window (x, y) and its horizontal scale (z, negative when it faces left). */
     protected final TransitionVector3 position;
 
     private final SpineRenderPass spineRenderPass;
@@ -50,7 +53,9 @@ public class ArkChar {
 
     private final AnimComposer composer;
     private final AnimationState animationState;
+    /** Every animation of the model. */
     protected final AnimClipGroup animList;
+    /** The camera insert of each stage, computed once when loading so that the window fits every animation of the stage. */
     protected final HashMap<AnimStage, Insert> stageInsertMap;
     private final ByteBuffer pixelBuffer = BufferUtils.newByteBuffer(4);
 

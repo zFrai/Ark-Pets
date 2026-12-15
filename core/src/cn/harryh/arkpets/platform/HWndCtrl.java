@@ -10,16 +10,31 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 
+/** A snapshot of a window of the OS (its title and bounds at the time it was taken) and the operations on it.
+ * The fields are not updated; use {@link #updated()} to take a new snapshot.
+ */
 public abstract class HWndCtrl {
+    /** The title of the window. */
     public final String windowText;
+    /** The top edge of the window, in screen pixels. */
     public final int posTop;
+    /** The bottom edge of the window, in screen pixels. */
     public final int posBottom;
+    /** The left edge of the window, in screen pixels. */
     public final int posLeft;
+    /** The right edge of the window, in screen pixels. */
     public final int posRight;
+    /** The width of the window, in pixels. */
     public final int windowWidth;
+    /** The height of the window, in pixels. */
     public final int windowHeight;
+    /** The GLFW handle of the window if it is a window of this app, otherwise 0. */
     protected long glfwHandle;
 
+    /** Initializes a snapshot of a window.
+     * @param windowText The title of the window.
+     * @param windowRect The bounds of the window.
+     */
     public HWndCtrl(String windowText, WindowRect windowRect) {
         this.windowText = windowText;
         posTop = windowRect.top;
@@ -120,12 +135,16 @@ public abstract class HWndCtrl {
     }
 
 
+    /** Gives every pet window a unique title ("ArkPets", "ArkPets (2)", ...), so that pets can recognize each other's
+     * windows and stack them in a stable order.
+     */
     public static class NumberedTitleManager {
         private final String zeroNameFormat;
         private final String numberedNameFormat;
         private final Pattern zeroNamePattern;
         private final Pattern numberedNamePattern;
 
+        /** @param coreName The base title, e.g. "ArkPets". */
         public NumberedTitleManager(String coreName) {
             zeroNameFormat = coreName;
             numberedNameFormat = coreName + " (%d)";
@@ -133,11 +152,13 @@ public abstract class HWndCtrl {
             numberedNamePattern = Pattern.compile("^" + coreName + " \\(([0-9]+)\\)");
         }
 
+        /** Gets the number of a pet window: 0 for the base title, n for "Title (n)", -1 for a window that is not a pet. */
         public int getNumber(HWndCtrl hWndCtrl) {
             if (hWndCtrl == null) return -1;
             return getNumber(hWndCtrl.windowText);
         }
 
+        /** Gets the number of a pet window title: 0 for the base title, n for "Title (n)", -1 for another title. */
         public int getNumber(String windowText) {
             if (windowText.isEmpty()) return -1;
             if (zeroNamePattern.matcher(windowText).find()) return 0;
@@ -149,6 +170,9 @@ public abstract class HWndCtrl {
             }
         }
 
+        /** Gets a title used by no window.
+         * @throws IllegalStateException If every title up to 1024 is used.
+         */
         public String getIdleTitle() {
             return getIdleTitle(java.util.Collections.emptySet());
         }
@@ -175,7 +199,9 @@ public abstract class HWndCtrl {
         }
     }
 
+    /** The bounds of a window, in screen pixels. */
     public record WindowRect(int top, int bottom, int left, int right) {
+        /** Initializes empty bounds. */
         public WindowRect() {
             this(0, 0, 0, 0);
         }
@@ -185,6 +211,7 @@ public abstract class HWndCtrl {
         public int height() { return bottom - top; }
     }
 
+    /** The mouse events that can be forwarded to another window. */
     public enum MouseEvent {
         EMPTY,
         MOUSEMOVE,
@@ -196,6 +223,7 @@ public abstract class HWndCtrl {
         MBUTTONUP,
     }
 
+    /** A position of the cursor, in screen pixels. */
     public record MousePoint(int x, int y) {
     }
 }

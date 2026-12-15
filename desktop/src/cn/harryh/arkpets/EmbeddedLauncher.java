@@ -32,10 +32,14 @@ import static cn.harryh.arkpets.Const.*;
  * @see ArkPets
  */
 public class EmbeddedLauncher {
+    /** The config file given with {@code --config}, or {@code null} for the default one. */
     public static File customConfig;
 
     // Please note that on macOS your application needs to be started with the -XstartOnFirstThread JVM argument
 
+    /** Starts the pet process, with its first pet.
+     * @param args The command line arguments, e.g. {@code --config <file>}.
+     */
     public static void main(String[] args) {
         // Disable assistive technologies
         System.setProperty("javax.accessibility.assistive_technologies", "");

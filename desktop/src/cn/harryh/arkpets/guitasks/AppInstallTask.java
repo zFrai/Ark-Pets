@@ -15,13 +15,19 @@ import java.io.IOException;
 import java.util.List;
 
 
+/** Runs the downloaded installer of a new ArkPets version, then quits the launcher. */
 public class AppInstallTask extends GuiTask {
     protected static final int PRE_DELAY = 500;
     protected static final int WAIT_DELAY = 5000;
     protected static final int POST_DELAY = 500;
 
+    /** The installer. */
     protected final File pack;
 
+    /** @param parent The pane the progress dialog is shown on.
+     * @param style How the task is shown.
+     * @param pack The installer.
+     */
     public AppInstallTask(StackPane parent, GuiTaskStyle style, File pack) {
         super(parent, style);
         this.pack = pack;

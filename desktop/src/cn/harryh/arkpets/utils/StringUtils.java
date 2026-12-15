@@ -22,6 +22,7 @@ import java.util.stream.IntStream;
 import static java.time.Duration.between;
 
 
+/** Helpers to format and build strings. */
 public class StringUtils {
     private static final Map<Long, String> sizeMap = Map.of(
             1L, "B",
@@ -135,6 +136,7 @@ public class StringUtils {
     }
 
 
+    /** Builds a URL from a base URL, path segments and query parameters, encoding each part. */
     public static class URLStringBuilder implements CharSequence {
         private static final int MAX_LENGTH = 4096;
         private static final int MAX_QUERY_COUNT = 2048;

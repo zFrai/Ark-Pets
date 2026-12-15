@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 
+/** The information of a monitor: its size and its position on the virtual screen. */
 public class Monitor {
     private final String name;
     private final int width;
@@ -29,22 +30,27 @@ public class Monitor {
         this.bbp = dm.bitsPerPixel;
     }
 
+    /** Gets the name of the monitor. */
     public String getName() {
         return name;
     }
 
+    /** Gets the width of the monitor, in pixels. */
     public int getWidth() {
         return width;
     }
 
+    /** Gets the height of the monitor, in pixels. */
     public int getHeight() {
         return height;
     }
 
+    /** Gets the X position of the monitor on the virtual screen, in pixels. */
     public int getVirtualX() {
         return virtualX;
     }
 
+    /** Gets the Y position of the monitor on the virtual screen, in pixels. */
     public int getVirtualY() {
         return virtualY;
     }

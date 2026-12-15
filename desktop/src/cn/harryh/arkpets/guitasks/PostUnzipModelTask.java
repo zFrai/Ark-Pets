@@ -18,10 +18,14 @@ import java.nio.file.*;
 import java.nio.file.attribute.BasicFileAttributes;
 
 
+/** Moves the unzipped models library into place and replaces the models dataset file. */
 public class PostUnzipModelTask extends GuiTask {
     private final String rootPath;
     private final String modelsDataPath;
 
+    /** @param parent The pane the progress dialog is shown on.
+     * @param style How the task is shown.
+     */
     public PostUnzipModelTask(StackPane parent, GuiTaskStyle style) {
         super(parent, style);
         this.rootPath = PathConfig.tempModelsUnzipDirPath;

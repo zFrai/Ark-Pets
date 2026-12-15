@@ -13,6 +13,7 @@ import com.esotericsoftware.spine.utils.TwoColorPolygonBatch;
 /** The class represents the render pass which draws the spine skeleton into the camera's frame buffer.
  */
 public class SpineRenderPass {
+    /** The camera whose viewport this pass draws to. */
     protected final DynamicOrthographicCamara camera;
 
     private final TwoColorPolygonBatch batch;

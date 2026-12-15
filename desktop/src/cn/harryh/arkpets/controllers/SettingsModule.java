@@ -42,6 +42,7 @@ import java.util.List;
 import static cn.harryh.arkpets.Const.*;
 
 
+/** The "Settings" tab of the launcher: display, rendering, launcher and system options. */
 public final class SettingsModule implements Controller<ArkHomeFX> {
     @FXML
     private ScrollPane moduleScroll;

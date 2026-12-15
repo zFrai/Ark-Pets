@@ -22,12 +22,16 @@ import static cn.harryh.arkpets.Const.durationNormal;
 import static cn.harryh.arkpets.Const.iconFilePng;
 
 
+/** The tray of a pet, on the pet side. It shows its own tray icon while the launcher is not reachable, and
+ * forwards its state to the launcher once connected.
+ */
 public class MemberTrayImpl extends MemberTray {
     private final ArkPets arkPets;
     private final SocketClient client;
     private JDialog popWindow;
     private JPopupMenu popMenu;
     private TrayIcon icon;
+    /** The animation kept in manual mode, or {@code null} if the manual mode is off. */
     public volatile AnimData keepAnim;
 
     /** Initializes a per-character tray icon instance for an ArkPets. <br/>
@@ -181,6 +185,7 @@ public class MemberTrayImpl extends MemberTray {
         });
     }
 
+    /** Called once the launcher is reached: removes the own tray icon and sends the menu state to the launcher. */
     public void onConnected() {
         Logger.info("MemberTray", "Integrated tray service connected");
         boolean[] menuState = new boolean[2]; // [0] action mode enabled, [1] transparent mode enabled
@@ -204,6 +209,7 @@ public class MemberTrayImpl extends MemberTray {
             sendOperation(SocketData.Operation.TRANSPARENT_MODE);
     }
 
+    /** Called when the launcher is lost: shows the own tray icon again. */
     public void onDisconnected() {
         runOnEdt(() -> {
             // When connection was broken:

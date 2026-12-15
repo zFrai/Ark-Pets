@@ -12,9 +12,13 @@ import java.util.Objects;
  * @since ArkPets 2.3
  */
 abstract public class Transition<E> {
+    /** The starting value. */
     protected E start;
+    /** The ending value. */
     protected E end;
+    /** The current progress, from 0 to {@link #totalProgress}. */
     protected float currentProgress;
+    /** The progress at which the transition ends. */
     protected float totalProgress;
 
     /** Initializes a transition.

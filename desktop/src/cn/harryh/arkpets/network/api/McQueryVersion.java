@@ -21,6 +21,7 @@ import java.time.Instant;
  * @see <a href="https://apifox.com/apidoc/shared/ffdc8453-597d-4ba6-bd3c-5e375c10c789/253583257e0">Apifox</a>
  */
 public class McQueryVersion extends BaseModel<McQueryVersion.McQueryVersionData> {
+    /** The data of the answer. */
     @SuppressWarnings("unused")
     public static class McQueryVersionData implements Serializable {
         // The follows are always visible:
@@ -51,6 +52,7 @@ public class McQueryVersion extends BaseModel<McQueryVersion.McQueryVersionData>
     }
 
 
+    /** Gets the latest version, or {@code null} if it is missing. */
     @JSONField(serialize = false, deserialize = false)
     public Version getVersion() {
         if (data.version_name == null || data.version_name.isEmpty())
@@ -58,6 +60,7 @@ public class McQueryVersion extends BaseModel<McQueryVersion.McQueryVersionData>
         return new Version(data.version_name);
     }
 
+    /** Gets when the CDK expires, or {@code null} if unknown. */
     @JSONField(serialize = false, deserialize = false)
     public Instant getCDKExpiredTime() {
         if (data.cdk_expired_time <= 0)
@@ -65,8 +68,14 @@ public class McQueryVersion extends BaseModel<McQueryVersion.McQueryVersionData>
         return Instant.ofEpochSecond(data.cdk_expired_time);
     }
 
+    /** Throws an exception if the answer is an error.
+     * @throws McException If the code is not 0 (e.g. the CDK is expired or incorrect).
+     */
     @JSONField(serialize = false, deserialize = false)
     public void raiseForCode() throws McException {
+        // A response without a code would otherwise throw a NullPointerException when unboxed by the switch
+        if (code == null)
+            throw new McException(-1, msg, "no code", I18n.t("意外错误"));
         switch (code) {
             case 0 -> {
                 // Success, do nothing
@@ -81,9 +90,15 @@ public class McQueryVersion extends BaseModel<McQueryVersion.McQueryVersionData>
     }
 
 
+    /** An error answered by MirrorChyan, with a message that can be shown to the user. */
     public static class McException extends Exception {
         private final String localizedMessage;
 
+        /** @param code The error code.
+         * @param msg The error message of the server.
+         * @param category The kind of error, in English.
+         * @param localizedCategory The kind of error, translated for the user.
+         */
         public McException(int code, String msg, String category, String localizedCategory) {
             super(code + " " + category + ": " + msg);
             localizedMessage = "(" + code + ")" + localizedCategory;

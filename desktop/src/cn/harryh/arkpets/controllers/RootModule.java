@@ -46,13 +46,16 @@ import java.util.concurrent.Future;
 import static cn.harryh.arkpets.Const.*;
 
 
+/** The frame of the launcher: the title bar, the tabs, the launch button and the loading mask. */
 public final class RootModule implements Controller<ArkHomeFX> {
     public Handbook trayExitHandbook = new TrayExitHandBook();
     // [Single-process] Widened from UnexpectedExitCodeException: a pet opened inside the running pet process
     // has no exit code of its own, so its failure is reported with a plain exception.
+    /** Why the last launch failed, or {@code null} if it succeeded. */
     public volatile Exception lastLaunchFailed;
     // [Single-process] Serializes the launches, see startArkPetsCore().
     private static final Object petProcessLock = new Object();
+    /** Shows one tab at a time. */
     public GuiPrefabs.PeerNodeComposer moduleWrapperComposer;
 
     @FXML
@@ -283,18 +286,21 @@ public final class RootModule implements Controller<ArkHomeFX> {
         }, durationFast, durationNormal);
     }
 
+    /** Starts moving the window with the title bar. */
     @FXML
     public void titleBarPressed(MouseEvent event) {
         xOffset = event.getSceneX();
         yOffset = event.getSceneY();
     }
 
+    /** Moves the window with the title bar. */
     @FXML
     public void titleBarDragged(MouseEvent event) {
         app.stage.setX(event.getScreenX() - xOffset);
         app.stage.setY(event.getScreenY() - yOffset);
     }
 
+    /** Hides the window to the tray. */
     @FXML
     public void windowMinimize(MouseEvent event) {
         GuiPrefabs.fadeOutWindow(app.stage, durationFast, e -> {
@@ -303,6 +309,7 @@ public final class RootModule implements Controller<ArkHomeFX> {
         });
     }
 
+    /** Asks the user to confirm before quitting. */
     @FXML
     public void windowClose(MouseEvent event) {
         String solidExitTip = (app.config != null && app.config.launcher_solid_exit) ?

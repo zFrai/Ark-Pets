@@ -12,16 +12,28 @@ import java.awt.*;
 import java.util.UUID;
 
 
+/** The tray menu of one pet: the menu items and what they do.
+ * A pet shows it either inside the launcher's tray icon ({@link MemberTrayProxy}) or with its own icon
+ * ({@link MemberTrayImpl}) when the launcher is not running.
+ */
 public abstract class MemberTray {
     private static volatile boolean lafInitialized = false;
 
+    /** The item that enters the manual mode. */
     protected JMenuItem optKeepAnimEn;
+    /** The item that leaves the manual mode. */
     protected JMenuItem optKeepAnimDis;
+    /** The item that enters the transparent mode. */
     protected JMenuItem optTransparentEn;
+    /** The item that leaves the transparent mode. */
     protected JMenuItem optTransparentDis;
+    /** The item that changes the stage of the model. */
     protected JMenuItem optChangeStage;
+    /** The item that closes the pet. */
     protected JMenuItem optExit;
+    /** The id of the pet, used by the launcher to route the menu actions. */
     protected final UUID uuid;
+    /** The name of the pet shown in the menu. */
     protected final String name;
 
     /** Initializes the Swing Look-and-Feel and fonts on the EDT.
@@ -121,19 +133,29 @@ public abstract class MemberTray {
         }
     }
 
+    /** Called when the exit item is chosen. */
     abstract public void onExit();
 
+    /** Called when the change stage item is chosen. */
     abstract public void onChangeStage();
 
+    /** Called when the transparent mode is left. */
     abstract public void onTransparentDis();
 
+    /** Called when the transparent mode is entered. */
     abstract public void onTransparentEn();
 
+    /** Called when the manual mode is left. */
     abstract public void onKeepAnimDis();
 
+    /** Called when the manual mode is entered. */
     abstract public void onKeepAnimEn();
 
+    /** Removes the menu (and the icon, if any) of the pet. */
     abstract public void remove();
 
+    /** Sends a menu action to the other side of the tray channel.
+     * @param operation The action.
+     */
     abstract public void sendOperation(SocketData.Operation operation);
 }

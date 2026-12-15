@@ -167,6 +167,7 @@ public final class Const {
             this.fileSize = fileSize;
         }
 
+        /** Registers the font in JavaFX, unless the system font is forced. */
         public void loadFontToJavafx() {
             if (!isForceSystemFont()) {
                 javafx.scene.text.Font.loadFont(Objects.requireNonNull(extractFont()).toURI().toString(),
@@ -174,6 +175,7 @@ public final class Const {
             }
         }
 
+        /** Sets the font as the default font of the Swing menus, unless the system font is forced. */
         public void loadFontToSwing() {
             if (!isForceSystemFont()) {
                 try {

@@ -10,6 +10,7 @@ import java.security.SecureRandom;
 import java.security.cert.X509Certificate;
 
 
+/** Helpers that disable the HTTPS checks, see {@link Connections#enableTrustAllUnsafe()}. */
 public class TrustUtils {
     /** Gets Socket Factory which trusts all.
      * @return SocketFactory instance.

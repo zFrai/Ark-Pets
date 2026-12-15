@@ -36,6 +36,7 @@ import java.util.*;
 import static cn.harryh.arkpets.Const.LogConfig.logDir;
 
 
+/** The dialog that lists the log files of the launcher, of the pets and of the JVM crashes, and exports them. */
 public final class LogDialog implements DialogController<ArkHomeFX> {
     @FXML
     private AnchorPane dialog;
@@ -108,6 +109,7 @@ public final class LogDialog implements DialogController<ArkHomeFX> {
         clearTable();
     }
 
+    /** Reloads the log files into the table. */
     public void refreshTable() {
         Logger.info("LogDialog", "Refreshing table");
         logView.getSelectionModel().clearSelection();
@@ -131,10 +133,12 @@ public final class LogDialog implements DialogController<ArkHomeFX> {
         logView.refresh();
     }
 
+    /** Empties the table. */
     public void clearTable() {
         Logger.debug("LogDialog", "Clearing table");
         coreLogList.clear();
         desktopLogList.clear();
+        jvmCrashLogList.clear(); // Was left filled, keeping the crash log items after the dialog closed
     }
 
     private void prepareTable() {
@@ -309,14 +313,22 @@ public final class LogDialog implements DialogController<ArkHomeFX> {
     }
 
 
+    /** A row of the table: a log file, or a group title. */
     public static class LogItem extends RecursiveTreeObject<LogItem> {
+        /** The file, or {@code null} for a group title. */
         public final File file;
+        /** The name shown. */
         public final String name;
+        /** When the file was created. */
         public final Instant createdTime;
+        /** When the file was last modified. */
         public final Instant modifiedTime;
+        /** The size of the file, in bytes. */
         public final long size;
+        /** Whether the file can be read. */
         public final boolean readable;
 
+        /** Initializes a group title row. */
         public LogItem(String displayName) {
             file = null;
             name = displayName;
@@ -326,6 +338,7 @@ public final class LogDialog implements DialogController<ArkHomeFX> {
             readable = false;
         }
 
+        /** Initializes a row for a log file, reading its attributes. */
         public LogItem(File logFile) {
             file = logFile;
             name = file.getName();
@@ -351,6 +364,7 @@ public final class LogDialog implements DialogController<ArkHomeFX> {
             this.size = size;
         }
 
+        /** Whether the file exists, is not empty and can be read. */
         public boolean isAvailable() {
             return createdTime != null && modifiedTime != null && size > 0 && readable;
         }

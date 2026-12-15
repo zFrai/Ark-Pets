@@ -4,7 +4,9 @@
 package cn.harryh.arkpets.platform;
 
 
+/** A window control that does nothing, used on the window systems that are not supported. */
 public class NullHWndCtrl extends HWndCtrl {
+    /** Initializes an empty window control. */
     public NullHWndCtrl() {
         super("", new WindowRect());
     }

@@ -19,6 +19,7 @@ import java.util.regex.Pattern;
  * This implementation is adapted from {@link org.commonmark.renderer.html.HtmlRenderer} class.
  */
 public class CoreFxmlNodeRenderer extends AbstractVisitor implements NodeRenderer {
+    /** The context of the rendering. */
     protected final HtmlNodeRendererContext context;
     private final HtmlWriter writer;
     private final TextFlowCoordinator textFlow;
@@ -26,6 +27,7 @@ public class CoreFxmlNodeRenderer extends AbstractVisitor implements NodeRendere
     private final Map<TableBlock, RowColumnValue> rowColumnCount;
     private String lastHref;
 
+    /** @param context The context of the rendering. */
     public CoreFxmlNodeRenderer(HtmlNodeRendererContext context) {
         this.context = context;
         this.writer = context.getWriter();
@@ -276,6 +278,7 @@ public class CoreFxmlNodeRenderer extends AbstractVisitor implements NodeRendere
 
     // REGION: MISC EXTENSION
 
+    /** Renders struck-through text. */
     protected void renderStrikethrough(Strikethrough strikethrough) {
         textFlow.openText(getHyperlinkAttachedAttrs(FxmlPrefabs.STRIKETHROUGH.getAttrs()));
         visitChildren(strikethrough);
@@ -284,6 +287,7 @@ public class CoreFxmlNodeRenderer extends AbstractVisitor implements NodeRendere
 
     // REGION: TABLE EXTENSION
 
+    /** Renders a table as a grid. */
     protected void renderBlock(TableBlock tableBlock) {
         writer.tag("GridPane", FxmlPrefabs.TABLE.getAttrs());
         writer.line();
@@ -314,14 +318,17 @@ public class CoreFxmlNodeRenderer extends AbstractVisitor implements NodeRendere
         writer.line();
     }
 
+    /** Renders the header rows of a table. */
     protected void renderHead(TableHead tableHead) {
         visitChildren(tableHead);
     }
 
+    /** Renders the body rows of a table. */
     protected void renderBody(TableBody tableBody) {
         visitChildren(tableBody);
     }
 
+    /** Renders a row of a table. */
     protected void renderRow(TableRow tableRow) {
         if (tableRow.getParent().getParent() instanceof TableBlock tableBlock) {
             visitChildren(tableRow);
@@ -331,6 +338,7 @@ public class CoreFxmlNodeRenderer extends AbstractVisitor implements NodeRendere
         }
     }
 
+    /** Renders a cell of a table. */
     protected void renderCell(TableCell tableCell) {
         if (tableCell.getParent().getParent().getParent() instanceof TableBlock tableBlock) {
             writer.tag("VBox", getCellAttrs(tableCell));
@@ -352,6 +360,7 @@ public class CoreFxmlNodeRenderer extends AbstractVisitor implements NodeRendere
 
     // REGION: INTERNAL METHODS
 
+    /** Renders the children of a node. */
     protected void visitChildren(Node parent) {
         Node next;
         for (Node node = parent.getFirstChild(); node != null; node = next) {
@@ -460,15 +469,18 @@ public class CoreFxmlNodeRenderer extends AbstractVisitor implements NodeRendere
             columnWeight = new ArrayList<>(8);
         }
 
+        /** Moves to the first column of the next row. */
         public void increaseRow() {
             row += 1;
             column = 0;
         }
 
+        /** Moves to the next column. */
         public void increaseColumn() {
             column += 1;
         }
 
+        /** Adds the weight (e.g. the text length) of the current cell to its column. */
         public void setColumnWeight(double weight) {
             if (column > columnWeight.size()) {
                 throw new RuntimeException("Inconsistent column index");
@@ -487,6 +499,7 @@ public class CoreFxmlNodeRenderer extends AbstractVisitor implements NodeRendere
         private AltTextVisitor() {
         }
 
+        /** Gets the text collected from the visited nodes. */
         public String getAltText() {
             return sb.toString();
         }

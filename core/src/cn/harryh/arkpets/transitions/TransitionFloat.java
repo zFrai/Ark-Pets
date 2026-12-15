@@ -8,8 +8,13 @@ package cn.harryh.arkpets.transitions;
  * which controls a float number transit from its starting value to its ending value.
  */
 public class TransitionFloat extends Transition<Float> {
+    /** The easing function that shapes the transition. */
     protected final EasingFunction easing;
 
+    /** Initializes a transition of a float.
+     * @param easingFunction The easing function.
+     * @param totalProgress The total progress of the transition.
+     */
     public TransitionFloat(EasingFunction easingFunction, float totalProgress) {
         super(totalProgress);
         easing = easingFunction;

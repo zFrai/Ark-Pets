@@ -43,16 +43,26 @@ import static cn.harryh.arkpets.Const.*;
 /** ArkPets Homepage the JavaFX app.
  */
 public class ArkHomeFX extends Application {
+    /** The window of the launcher. */
     public Stage stage;
+    /** The config. */
     public ArkConfig config;
+    /** The models dataset, or {@code null} if it is not loaded. */
     public ModelsDataset modelsDataset;
+    /** The pane that dialogs are shown on. */
     public StackPane body;
+    /** The toast at the bottom of the window. */
     public Toast toast;
+    /** The dialogs of the launcher. */
     public DialogComposer<ArkHomeFX> dialogs;
 
+    /** The frame of the launcher. */
     public RootModule rootModule;
+    /** The "Models" tab. */
     public ModelsModule modelsModule;
+    /** The "Behavior" tab. */
     public BehaviorModule behaviorModule;
+    /** The "Settings" tab. */
     public SettingsModule settingsModule;
 
     static {
@@ -159,10 +169,12 @@ public class ArkHomeFX extends Application {
         SentryHelper.consumePendingWal();
     }
 
+    /** Shows the loading mask while running a task on the JavaFX thread. */
     public void popLoading(EventHandler<ActionEvent> handler) {
         rootModule.popLoading(handler);
     }
 
+    /** Opens a web page in the browser, or a local directory in the file explorer, in the background. */
     public void popBrowser(URI uri) {
         Logger.info("Launcher", "Request to open URI: " + uri);
         ProcessPool.getInstance().execute(() -> {
@@ -183,6 +195,9 @@ public class ArkHomeFX extends Application {
         });
     }
 
+    /** Opens a web page in the browser, or a local directory in the file explorer, in the background.
+     * @param uri The URI; a malformed one is only logged.
+     */
     public void popBrowser(String uri) {
         try {
             popBrowser(new URI(uri));
@@ -191,6 +206,7 @@ public class ArkHomeFX extends Application {
         }
     }
 
+    /** Gets the window of the launcher. */
     public Window getWindow() {
         return rootModule.root.getScene().getWindow();
     }

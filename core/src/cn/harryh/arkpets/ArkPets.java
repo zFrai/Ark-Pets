@@ -39,12 +39,19 @@ import static cn.harryh.arkpets.Const.changeDirectionXThreshold;
 import static cn.harryh.arkpets.Const.coreTitleManager;
 
 
+/** One pet: the libGDX listener of a pet window. It renders the character, runs its behavior and physics, moves its
+ * window and handles the mouse. Several pets can run in one process, one window each (see {@link PetHost}).
+ */
 public class ArkPets extends InputApplicationAdaptor {
     /* RENDER PROCESS */
     public Plane plane;
+    /** The character. */
     public ArkChar cha;
+    /** The config, read once when the pet opens. */
     public ArkConfig config;
+    /** The tray menu of the pet. */
     public MemberTrayImpl tray;
+    /** The behavior that chooses the animations. */
     public GeneralBehavior behavior;
     public TransitionVector2 windowPosition; // Window Position Easing
 
@@ -86,6 +93,11 @@ public class ArkPets extends InputApplicationAdaptor {
     private int lastWindowLeft = Integer.MIN_VALUE;
     private int lastWindowRight = Integer.MIN_VALUE;
 
+    /** Initializes a pet. Nothing is loaded until libGDX calls {@link #create()}.
+     * @param title The title of the window, which must be unique (see {@link HWndCtrl.NumberedTitleManager}).
+     * @param appConfig The config.
+     * @param performanceSampler The sampler of the render performance, or {@code null} to not sample.
+     */
     public ArkPets(String title, ArkConfig appConfig, CorePerformanceSampler performanceSampler) {
         APP_TITLE = title;
         this.performanceSampler = performanceSampler;
@@ -340,6 +352,7 @@ public class ArkPets extends InputApplicationAdaptor {
         return behavior != null && behavior.getStages().size() > 1;
     }
 
+    /** Changes to the next stage of the model (e.g. another form), if it has more than one. */
     public void changeStage() {
         if (canChangeStage()) {
             behavior.nextStage();
@@ -350,6 +363,7 @@ public class ArkPets extends InputApplicationAdaptor {
         }
     }
 
+    /** Enables or disables the transparent mode, where the pet is dimmed and the mouse passes through it. */
     public void setTransparentMode(boolean enable) {
         isAlwaysTransparent = enable;
         cha.setAlpha(enable ? config.opacity_dim : config.opacity_normal);

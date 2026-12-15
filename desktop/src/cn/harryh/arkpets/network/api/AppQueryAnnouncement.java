@@ -14,13 +14,17 @@ import java.util.List;
 import java.util.Objects;
 
 
+/** The answer of the ArkPets announcement API. */
 public class AppQueryAnnouncement extends BaseModel<AppQueryAnnouncement.AppQueryAnnouncementData> {
+    /** The data of the answer. */
     public static class AppQueryAnnouncementData implements Serializable {
+        /** The announcements. */
         @JSONField
         public List<AnnounceItem> contents;
     }
 
 
+    /** One announcement. */
     public static class AnnounceItem implements Serializable {
         /** @since ArkPets 3.7 */ @JSONField
         public String title;
@@ -33,11 +37,15 @@ public class AppQueryAnnouncement extends BaseModel<AppQueryAnnouncement.AppQuer
         /** @since ArkPets 3.7 */ @JSONField
         public String source;
 
+        /** Gets the id of the announcement, computed from its content. */
         @JSONField(deserialize = false)
         public String getAnnoId() {
             return String.format("%08x", hashCode());
         }
 
+        /** Gets the date of the announcement.
+         * @return The date, or {@code null} if it is missing or invalid.
+         */
         @JSONField(deserialize = false)
         public Instant getParsedDate() {
             try {
@@ -48,6 +56,9 @@ public class AppQueryAnnouncement extends BaseModel<AppQueryAnnouncement.AppQuer
             }
         }
 
+        /** Gets the group of the announcement.
+         * @return The group, {@code null} if it is missing, or the default group if it is unknown.
+         */
         @JSONField(deserialize = false)
         public AnnounceDialog.AnnounceGroup getParsedGroup() {
             try {
@@ -63,7 +74,9 @@ public class AppQueryAnnouncement extends BaseModel<AppQueryAnnouncement.AppQuer
             if (this == o) return true;
             if (o == null || getClass() != o.getClass()) return false;
             AnnounceItem that = (AnnounceItem) o;
-            return Objects.equals(title, that.title) && Objects.equals(date, that.date)
+            // The group is compared too, because hashCode() uses it: equal items must have equal hash codes.
+            // (hashCode() is left as is, since it is also the id of the announcements the user has read.)
+            return Objects.equals(title, that.title) && Objects.equals(date, that.date) && Objects.equals(group, that.group)
                     && Objects.equals(markdown, that.markdown) && Objects.equals(source, that.source);
         }
 

@@ -27,6 +27,7 @@ import javafx.util.Duration;
 import static cn.harryh.arkpets.Const.durationFast;
 
 
+/** The "Behavior" tab of the launcher: the options of what the pets do and how they move. */
 public final class BehaviorModule implements Controller<ArkHomeFX> {
     @FXML
     private ScrollPane moduleScroll;

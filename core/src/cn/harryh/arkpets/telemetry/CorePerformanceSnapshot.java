@@ -9,6 +9,7 @@ public record CorePerformanceSnapshot(
         Double processCpuRatio,
         List<RenderMetrics> renderMetrics
 ) {
+    /** Makes an immutable copy of the metrics list. */
     public CorePerformanceSnapshot {
         renderMetrics = renderMetrics == null ? List.of() : List.copyOf(renderMetrics);
     }
@@ -20,10 +21,12 @@ public record CorePerformanceSnapshot(
             double renderTimeAverageMillis,
             double fps
     ) {
+        /** Gets the number of pixels of the resolution. */
         public long pixels() {
             return (long) width * height;
         }
 
+        /** Gets the average render time per pixel, in milliseconds. */
         public double renderTimeAveragePpx() {
             return renderTimeAverageMillis / pixels();
         }

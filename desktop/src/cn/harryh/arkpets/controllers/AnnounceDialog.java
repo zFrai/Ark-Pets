@@ -40,6 +40,7 @@ import static cn.harryh.arkpets.Const.durationLong;
 import static cn.harryh.arkpets.network.api.AppQueryAnnouncement.AnnounceItem;
 
 
+/** The dialog that lists the announcements of ArkPets and shows the selected one as Markdown. */
 public final class AnnounceDialog implements DialogController<ArkHomeFX> {
     @FXML
     private AnchorPane dialog;
@@ -70,6 +71,8 @@ public final class AnnounceDialog implements DialogController<ArkHomeFX> {
     private AnnounceItemWrapper selectedAnnounce;
 
     private final ObservableList<AnnounceItem> annoItemList = FXCollections.observableArrayList();
+    // The listener added by the last fetchAnnounce() call, so that the next call can remove it
+    private ListChangeListener<AnnounceItem> annoItemListListener;
 
     @Override
     public void initializeWith(ArkHomeFX app) {
@@ -112,6 +115,10 @@ public final class AnnounceDialog implements DialogController<ArkHomeFX> {
         return dialogReturn;
     }
 
+    /** Downloads the announcements in the background and fills the list.
+     * @param doPopNotice Whether to show the progress and the result to the user.
+     * @param onNeedImmediateShow Called when an unread announcement must be shown at once (a warning), or {@code null}.
+     */
     public void fetchAnnounce(boolean doPopNotice, Runnable onNeedImmediateShow) {
         new FetchAnnounceTask(app.body, doPopNotice ? GuiTaskStyle.COMMON : GuiTaskStyle.HIDDEN, annoItemList) {
             @Override
@@ -126,7 +133,11 @@ public final class AnnounceDialog implements DialogController<ArkHomeFX> {
         }.start();
 
         annoListView.getItems().clear();
-        annoItemList.addListener((ListChangeListener<AnnounceItem>) change -> {
+        // Every fetch (e.g. each click on "refetch") used to add one more listener, so the work below ran once
+        // per past fetch. The listener of the previous fetch is now removed first.
+        if (annoItemListListener != null)
+            annoItemList.removeListener(annoItemListListener);
+        annoItemListListener = change -> {
             // Receive new items
             change.next();
             if (change.wasAdded() && change.getAddedSize() > 0) {
@@ -145,7 +156,8 @@ public final class AnnounceDialog implements DialogController<ArkHomeFX> {
             // Refresh listview
             annoListView.setFixedCellSize(40);
             annoListView.refresh();
-        });
+        };
+        annoItemList.addListener(annoItemListListener);
     }
 
     private ListCell<AnnounceItem> createCell(ListView<AnnounceItem> announceItemListView) {
@@ -171,6 +183,7 @@ public final class AnnounceDialog implements DialogController<ArkHomeFX> {
     }
 
 
+    /** The kinds of announcement: their color, and whether an unread one opens the dialog by itself. */
     public enum AnnounceGroup {
         DEFAULT(GuiPrefabs.COLOR_LIGHT_GRAY, false),
         INFO(GuiPrefabs.COLOR_INFO, false),
@@ -188,14 +201,17 @@ public final class AnnounceDialog implements DialogController<ArkHomeFX> {
 
 
     private static class AnnounceReadHandler {
+        /** The config that stores which announcements were read. */
         public ArkConfig config;
 
+        /** @param config The config that stores which announcements were read. */
         public AnnounceReadHandler(ArkConfig config) {
             this.config = config;
             if (this.config.user_announcement_read == null)
                 this.config.user_announcement_read = new JSONObject();
         }
 
+        /** Whether the user has read an announcement. */
         public boolean isRead(AnnounceItem anno) {
             if (anno == null)
                 return false;
@@ -210,6 +226,7 @@ public final class AnnounceDialog implements DialogController<ArkHomeFX> {
             return false;
         }
 
+        /** Marks an announcement as read and saves the config. */
         public void setRead(AnnounceItem anno) {
             String annoId = anno.getAnnoId();
             Logger.debug("Announce", "Read announce id " + annoId);
@@ -217,6 +234,7 @@ public final class AnnounceDialog implements DialogController<ArkHomeFX> {
             config.save();
         }
 
+        /** Forgets the read marks of the announcements that are no longer published, and saves the config if any. */
         public void retainAll(List<? extends AnnounceItem> annoList) {
             Set<String> annoIdSet = annoList.stream().map(AnnounceItem::getAnnoId).collect(Collectors.toSet());
             int size = config.user_announcement_read.size();
@@ -236,6 +254,7 @@ public final class AnnounceDialog implements DialogController<ArkHomeFX> {
         private final Label name;
         private final static DropShadow dotShadow = new DropShadow(null, GuiPrefabs.COLOR_WHITE, 4.0, 0.5, 0.0, 0.0);
 
+        /** @param listWidth The width of the list. */
         public AnnounceListCell(double listWidth) {
             this.width = listWidth * 0.925;
             this.offset = listWidth * 0.175;
@@ -298,6 +317,7 @@ public final class AnnounceDialog implements DialogController<ArkHomeFX> {
             }
         };
 
+        /** Shows an announcement in this cell. */
         public void setAnnounceItem(AnnounceItem announceItem) {
             this.announceItem = announceItem;
             titleProperty.set(announceItem.title);

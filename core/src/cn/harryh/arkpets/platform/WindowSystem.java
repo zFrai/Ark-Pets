@@ -10,6 +10,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 
+/** The window systems ArkPets can control, and the static entry points to control the current one.
+ * Only {@link #USER32} (Windows) is implemented; on the other systems these methods do nothing.
+ * {@link #init()} must be called before any other method.
+ */
 public enum WindowSystem {
     AUTO,
     USER32,
@@ -21,19 +25,29 @@ public enum WindowSystem {
 
     private static WindowSystem PLATFORM = null;
 
+    // [Single-process] Every pet of the process enumerates all the windows a few times per second. With several
+    // pets in one process, they now share one enumeration made at most every windowListMaxAgeNanos.
+    private static final long windowListMaxAgeNanos = 100_000_000L; // 100 ms
+    private static List<? extends HWndCtrl> cachedVisibleWindowList = null;
+    private static long cachedVisibleWindowListNanos;
+
+    /** Detects the window system of the current OS.
+     * @return The window system, or {@link #NULL} if it is not recognized.
+     */
     public static WindowSystem detectWindowSystem() {
         if (Platform.isWindows()) {
             return WindowSystem.USER32;
         } else if (Platform.isMac()) {
             return WindowSystem.QUARTZ;
         } else if (Platform.isLinux()) {
+            // The variables may be unset, so the constants are compared first to avoid a NullPointerException
             String desktop = System.getenv("XDG_CURRENT_DESKTOP");
             String type = System.getenv("XDG_SESSION_TYPE");
-            if (desktop.equals("GNOME")) {
+            if ("GNOME".equals(desktop)) {
                 return WindowSystem.MUTTER;
-            } else if (desktop.equals("KDE")) {
+            } else if ("KDE".equals(desktop)) {
                 return WindowSystem.KWIN;
-            } else if (type.equals("x11")) {
+            } else if ("x11".equals(type)) {
                 return WindowSystem.X11;
             }
         }
@@ -65,12 +79,21 @@ public enum WindowSystem {
 
     /** Gets the list of current windows.
      * @param onlyVisible Whether exclude the invisible window.
-     * @return An ArrayList consists of HWndCtrls.
+     * @return A list of HWndCtrls, in z-order (topmost first). It must not be modified, since it may be shared.
      */
     public static List<? extends HWndCtrl> getWindowList(boolean onlyVisible) {
         switch (PLATFORM) {
             case USER32 -> {
-                return User32HWndCtrl.getWindowList(onlyVisible);
+                if (!onlyVisible)
+                    return User32HWndCtrl.getWindowList(false);
+                synchronized (WindowSystem.class) {
+                    long now = System.nanoTime();
+                    if (cachedVisibleWindowList == null || now - cachedVisibleWindowListNanos >= windowListMaxAgeNanos) {
+                        cachedVisibleWindowList = java.util.Collections.unmodifiableList(User32HWndCtrl.getWindowList(true));
+                        cachedVisibleWindowListNanos = now;
+                    }
+                    return cachedVisibleWindowList;
+                }
             }
             default -> {
                 return new ArrayList<>();

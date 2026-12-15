@@ -75,6 +75,7 @@ public enum FxmlPrefabs {
         this.attrsMap = attrsMapMap;
     }
 
+    /** Gets the FXML attributes of the prefab. */
     public Map<String, String> getAttrs() {
         return attrsMap;
     }

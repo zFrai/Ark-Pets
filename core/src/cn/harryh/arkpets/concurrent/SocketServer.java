@@ -21,6 +21,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import static cn.harryh.arkpets.Const.serverPorts;
 
 
+/** The server side of the tray channel, run by the launcher. Each pet connects to it so that its menu appears in
+ * the launcher's tray icon.
+ */
 public final class SocketServer {
     private int port;
     private ServerSocket serverSocket = null;
@@ -29,6 +32,7 @@ public final class SocketServer {
     private final AtomicBoolean running = new AtomicBoolean(false);
     private static volatile SocketServer instance = null;
 
+    /** Gets the single instance of the server, creating it on first use. */
     public static SocketServer getInstance() {
         if (instance == null)
             synchronized (SocketServer.class) {
@@ -107,11 +111,13 @@ public final class SocketServer {
     }
 
 
+    /** The session with one pet: adds and removes its menu in the launcher's tray, and applies its state changes. */
     public static class ServerSocketSession extends SocketSession {
         private final HostTray hostTray;
         private MemberTrayProxy tray;
         private UUID uuid = null;
 
+        /** @param hostTray The launcher's tray. */
         public ServerSocketSession(HostTray hostTray) {
             super();
             this.hostTray = hostTray;

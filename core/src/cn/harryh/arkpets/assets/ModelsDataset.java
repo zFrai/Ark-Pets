@@ -14,18 +14,33 @@ import java.util.HashMap;
 import java.util.Objects;
 
 
+/** The models dataset ({@code models_data.json}): the list of every available model and where its files are stored. */
 public class ModelsDataset {
+    /** The storage directory of each model type. */
     public final HashMap<String, File> storageDirectory;
+    /** The display name of each sort tag. */
     public final HashMap<String, String> sortTags;
+    /** The version of the game data the dataset was built from. */
     public final String gameDataVersionDescription;
+    /** The game server region the dataset was built from. */
     public final String gameDataServerRegion;
+    /** Every model of the dataset, sorted by directory. */
     public final ModelItemGroup data;
+    /** The lowest ArkPets version that can use this dataset. */
     public final Version arkPetsCompatibility;
 
+    /** Parses a dataset from its JSON content.
+     * @param jsonObject The content of the dataset file.
+     * @throws DatasetKeyException If a required key is missing or invalid.
+     */
     public ModelsDataset(JSONObject jsonObject) {
         this(jsonObject.toJavaObject(ModelsDatasetBean.class));
     }
 
+    /** Builds a dataset from its deserialized bean, filling in the fields that the file does not store directly.
+     * @param bean The deserialized dataset.
+     * @throws DatasetKeyException If a required key is missing or invalid.
+     */
     protected ModelsDataset(ModelsDatasetBean bean) {
         Objects.requireNonNull(bean);
 
@@ -65,13 +80,16 @@ public class ModelsDataset {
     }
 
 
+    /** Thrown when a required key of the dataset is missing or invalid. */
     public static class DatasetKeyException extends IllegalArgumentException {
+        /** @param keyName The name of the key. */
         public DatasetKeyException(String keyName) {
             super("The key \"" + keyName + "\" not found or invalid.");
         }
     }
 
 
+    /** The raw structure of the dataset file, as deserialized by fastjson. */
     protected static class ModelsDatasetBean implements Serializable {
         private HashMap<String, String> storageDirectory;
         private HashMap<String, String> sortTags;

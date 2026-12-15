@@ -6,6 +6,7 @@ package cn.harryh.arkpets.platform;
 import com.sun.jna.Platform;
 
 
+/** Controls whether ArkPets starts with the OS, and whether it can update itself. */
 public abstract class StartupConfig {
     /** Gets the platform StartupConfig.
      * @return platform StartupConfig.

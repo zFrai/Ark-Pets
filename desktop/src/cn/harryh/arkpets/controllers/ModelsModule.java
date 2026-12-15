@@ -54,6 +54,7 @@ import static cn.harryh.arkpets.Const.*;
 import static cn.harryh.arkpets.Const.PathConfig.*;
 
 
+/** The "Models" tab of the launcher: the list of the models, their search and filters, and the chosen model. */
 public final class ModelsModule implements Controller<ArkHomeFX> {
     @FXML
     private Label loadEmptyAction;
@@ -129,6 +130,8 @@ public final class ModelsModule implements Controller<ArkHomeFX> {
     private Label modelHelp;
 
     private ModelItemGroup assetItemList;
+    // Added to the selection of the list once, instead of once per reload
+    private ListChangeListener<ModelItem> modelSelectionListener;
     private ModelItemWrapper selectedModel;
     private final ObservableList<ModelItem> targetList = FXCollections.observableArrayList();
     private ObservableSet<String> filterTagSet = FXCollections.observableSet();
@@ -173,6 +176,10 @@ public final class ModelsModule implements Controller<ArkHomeFX> {
         });
     }
 
+    /** Reads the models dataset file into {@code app.modelsDataset}.
+     * @param doPopNotice Whether to tell the user when it fails.
+     * @return {@code true} if the dataset was read.
+     */
     public boolean initModelsDataset(boolean doPopNotice) {
         try {
             try {
@@ -462,6 +469,9 @@ public final class ModelsModule implements Controller<ArkHomeFX> {
         modelHelp.setOnMouseClicked(e -> app.popBrowser(urlOfficialHelpPage));
     }
 
+    /** Shows the models that match the keywords and the active filters.
+     * @param keyWords The keywords, separated by blanks.
+     */
     public void modelSearch(String keyWords) {
         modelListView.getItems().clear();
 
@@ -487,6 +497,7 @@ public final class ModelsModule implements Controller<ArkHomeFX> {
         modelListView.refresh();
     }
 
+    /** Selects a random model among the shown ones. */
     public void modelRandom() {
         if (!assertModelLoaded(true))
             return;
@@ -499,6 +510,9 @@ public final class ModelsModule implements Controller<ArkHomeFX> {
         modelListView.requestFocus();
     }
 
+    /** Reloads the dataset and the list of the models.
+     * @param doPopNotice Whether to tell the user the result.
+     */
     public void modelReload(boolean doPopNotice) {
         app.popLoading(e -> {
             Logger.info("ModelManager", "Reloading");
@@ -515,11 +529,13 @@ public final class ModelsModule implements Controller<ArkHomeFX> {
                     if (assetItemList.isEmpty())
                         throw new IOException("Found no assets in the target directories.");
                     // Initialize list view.
-                    modelListView.getSelectionModel().getSelectedItems().addListener(
-                            (ListChangeListener<ModelItem>) (observable -> observable.getList().forEach(
-                                    (Consumer<ModelItem>) this::selectCell)
-                            )
-                    );
+                    // Each reload used to add one more selection listener, so after n reloads a selection was
+                    // shown n times. The listener is now added only on the first reload.
+                    if (modelSelectionListener == null) {
+                        modelSelectionListener = observable -> observable.getList().forEach(
+                                (Consumer<ModelItem>) this::selectCell);
+                        modelListView.getSelectionModel().getSelectedItems().addListener(modelSelectionListener);
+                    }
                     modelListView.setCellFactory(listView -> new ModelListCell(listView.getPrefWidth() - 30, 30));
                     modelListView.setFixedCellSize(30);
                     // Write models to menu items.
@@ -783,6 +799,9 @@ public final class ModelsModule implements Controller<ArkHomeFX> {
         private static final double divide = 0.618;
         private final static DropShadow iconShadow = new DropShadow(null, GuiPrefabs.COLOR_WHITE, 4.0, 0.5, 0.0, 0.0);
 
+        /** @param width The width of the cell.
+         * @param height The height of the cell.
+         */
         public ModelListCell(double width, double height) {
             super();
             this.width = width;
@@ -847,10 +866,12 @@ public final class ModelsModule implements Controller<ArkHomeFX> {
             }
         };
 
+        /** Sets the display names of the model types. */
         public void setSortTags(HashMap<String, String> sortTags) {
             this.sortTags = sortTags;
         }
 
+        /** Shows a model in this view. Does nothing if it is {@code null}. */
         public void setModelItem(ModelItem modelItem) {
             if (modelItem == null) return;
             this.modelItem = modelItem;
@@ -864,6 +885,7 @@ public final class ModelsModule implements Controller<ArkHomeFX> {
             hasWikiProperty.invalidate();
         }
 
+        /** Adds or removes the shown model from the favorites. */
         public void setFavorite(boolean favorite) {
             if (modelItem == null) return;
             app.config.character_favorites.remove(modelItem.key);
@@ -877,10 +899,12 @@ public final class ModelsModule implements Controller<ArkHomeFX> {
             hasWikiProperty.invalidate();
         }
 
+        /** Gets whether the shown model is a favorite. */
         public BooleanBinding getFavoriteProperty() {
             return favoriteProperty;
         }
 
+        /** Gets whether the shown model has a wiki page. */
         public BooleanBinding getHasWikiProperty() {
             return hasWikiProperty;
         }

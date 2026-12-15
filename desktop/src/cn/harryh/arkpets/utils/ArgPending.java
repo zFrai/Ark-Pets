@@ -3,6 +3,7 @@
  */
 package cn.harryh.arkpets.utils;
 
+/** Runs an action when a command line argument is given, e.g. {@code --config <file>}. */
 abstract public class ArgPending {
     public static String[] argCache = new String[0];
     private static final String argPrefix = "-";

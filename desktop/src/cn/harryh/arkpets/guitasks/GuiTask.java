@@ -18,12 +18,17 @@ import java.util.List;
 /** The base class that provides a framework for executing tasks in the JavaFX GUI.
  */
 abstract public class GuiTask {
+    /** The pane the progress dialog is shown on. */
     public final StackPane parent;
+    /** How the task is shown. */
     public final GuiTaskStyle style;
+    /** The work, run on a background thread. */
     protected final Task<Boolean> task;
+    /** The progress dialog, or {@code null} for a hidden task. */
     protected final JFXDialog dialog;
     private static int threadNumber;
 
+    /** How a task is shown to the user. */
     public enum GuiTaskStyle {
         /** Indicates that this GuiTask is a cancellable dialog task */
         COMMON,

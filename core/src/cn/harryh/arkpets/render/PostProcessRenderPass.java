@@ -21,6 +21,7 @@ import com.badlogic.gdx.utils.ScreenUtils;
  * to the screen along with additional effects such as outline and shadow.
  */
 public class PostProcessRenderPass {
+    /** The camera whose viewport this pass draws to. */
     protected final DynamicOrthographicCamara camera;
 
     private final SpriteBatch batch;

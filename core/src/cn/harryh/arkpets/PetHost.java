@@ -43,6 +43,7 @@ public final class PetHost {
     private volatile Throwable firstPetError;
     private volatile int createdPets = 0;
 
+    /** @param performanceSampler The sampler of the first pet, or {@code null} to not sample. */
     public PetHost(CorePerformanceSampler performanceSampler) {
         this.performanceSampler = performanceSampler;
         this.server = new PetHostChannel.Server(this::requestPet);

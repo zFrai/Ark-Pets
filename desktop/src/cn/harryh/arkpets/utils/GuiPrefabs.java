@@ -52,6 +52,7 @@ import java.util.*;
 import java.util.zip.ZipException;
 
 
+/** Ready-made JavaFX pieces of the launcher: colors, icons, animations, dialogs and tables. */
 @SuppressWarnings("unused")
 public class GuiPrefabs {
     public static final Color COLOR_INFO = Color.web("#37B");
@@ -69,6 +70,7 @@ public class GuiPrefabs {
 
     private static final String tooltipStyle = "-fx-text-fill:#FFF;-fx-font-size:10px;-fx-font-weight:normal;";
 
+    /** Converts a color to a CSS {@code rgb(r,g,b)} string, ignoring its opacity. */
     public static String toWebColor(Color color) {
         int r = (int) (color.getRed() * 255);
         int g = (int) (color.getGreen() * 255);
@@ -76,6 +78,9 @@ public class GuiPrefabs {
         return String.format("rgb(%d,%d,%d)", r, g, b);
     }
 
+    /** Shows a node with a fade-in.
+     * @param onFinished Called once the animation ends, or {@code null}.
+     */
     public static void fadeInNode(Node node, Duration duration, EventHandler<ActionEvent> onFinished) {
         FadeTransition fadeT = new FadeTransition(duration, node);
         node.setVisible(true);
@@ -87,6 +92,9 @@ public class GuiPrefabs {
         fadeT.playFromStart();
     }
 
+    /** Hides a node with a fade-out; it is also removed from the layout once hidden.
+     * @param onFinished Called once the animation ends, or {@code null}.
+     */
     public static void fadeOutNode(Node node, Duration duration, EventHandler<ActionEvent> onFinished) {
         FadeTransition fadeT = new FadeTransition(duration, node);
         fadeT.setOnFinished(e -> {
@@ -100,6 +108,9 @@ public class GuiPrefabs {
         fadeT.playFromStart();
     }
 
+    /** Fades a window in. Does nothing while another fade of the window is running.
+     * @param onFinished Called once the animation ends, or {@code null}.
+     */
     public static void fadeInWindow(Window window, Duration duration, EventHandler<ActionEvent> onFinished) {
         if (window.opacityProperty().getValue() != 0 && window.opacityProperty().getValue() != 1)
             return;
@@ -110,6 +121,9 @@ public class GuiPrefabs {
         timeline.playFromStart();
     }
 
+    /** Fades a window out. Does nothing while another fade of the window is running.
+     * @param onFinished Called once the animation ends, or {@code null}.
+     */
     public static void fadeOutWindow(Window window, Duration duration, EventHandler<ActionEvent> onFinished) {
         if (window.opacityProperty().getValue() != 0 && window.opacityProperty().getValue() != 1)
             return;
@@ -120,6 +134,9 @@ public class GuiPrefabs {
         timeline.playFromStart();
     }
 
+    /** Blurs a node gradually, e.g. behind a dialog.
+     * @param onFinished Called once the animation ends, or {@code null}.
+     */
     public static void blurNode(Node node, Duration duration, EventHandler<ActionEvent> onFinished) {
         GaussianBlur blur = new GaussianBlur(0);
         node.setEffect(blur);
@@ -132,6 +149,9 @@ public class GuiPrefabs {
         timeline.playFromStart();
     }
 
+    /** Removes the blur of a node gradually.
+     * @param onFinished Called once the animation ends, or {@code null}.
+     */
     public static void deblurNode(Node node, Duration duration, EventHandler<ActionEvent> onFinished) {
         GaussianBlur blur = new GaussianBlur(BLUR_VALUE);
         node.setEffect(blur);
@@ -144,6 +164,7 @@ public class GuiPrefabs {
         timeline.playFromStart();
     }
 
+    /** Makes a button show and hide a node, with a fade. */
     public static void bindToggleAndWrapper(ButtonBase toggle, Node wrapper, Duration duration) {
         toggle.setOnAction(e -> {
             if (wrapper.isVisible())
@@ -153,13 +174,16 @@ public class GuiPrefabs {
         });
     }
 
+    /** Replaces a CSS style class of a node by another one. */
     public static void replaceStyleClass(Node node, String from, String to) {
-        HashSet<String> styleClass = new HashSet<>(Set.copyOf(node.getStyleClass()));
-        styleClass.remove(from);
-        styleClass.add(to);
-        node.getStyleClass().setAll(styleClass);
+        // Edits the list in place instead of copying it twice into sets, which also keeps the order of the classes
+        ObservableList<String> styleClass = node.getStyleClass();
+        styleClass.removeIf(from::equals);
+        if (!styleClass.contains(to))
+            styleClass.add(to);
     }
 
+    /** Sets the text of a label, and hides the label while the text is empty. */
     public static void replaceTextAutoVisibility(Labeled labeled, String text) {
         if (text == null || text.isEmpty()) {
             labeled.setText("");
@@ -172,12 +196,14 @@ public class GuiPrefabs {
         }
     }
 
+    /** Adds a tooltip with the launcher's style to a control. */
     public static void addTooltip(Control control, String content) {
         Tooltip tooltip = new Tooltip(content);
         tooltip.setStyle(tooltipStyle);
         control.setTooltip(tooltip);
     }
 
+    /** Adds a tooltip with the launcher's style to a control, whose text follows the given expression. */
     public static void addTooltip(Control control, StringExpression content) {
         Tooltip tooltip = new Tooltip();
         tooltip.textProperty().bind(content);
@@ -185,6 +211,9 @@ public class GuiPrefabs {
         control.setTooltip(tooltip);
     }
 
+    /** Disables the cache of a scroll pane's viewport, which otherwise makes its content blurry on some screens.
+     * Must be called once the skin of the scroll pane exists.
+     */
     public static void disableScrollPaneCache(ScrollPane scrollPane) {
         // https://bugs.openjdk.org/browse/JDK-8211294
         // https://github.com/javafxports/openjdk-jfx/issues/225
@@ -199,14 +228,22 @@ public class GuiPrefabs {
     }
 
 
+    /** Builds a JFoenix button with the given text, colors and action. */
     public static class ButtonBuilder implements Builder<Button> {
+        /** The text. */
         protected String text;
+        /** The text color, or {@code null} for the default. */
         protected Color color;
+        /** The background color, or {@code null} for the default. */
         protected Color bgColor;
+        /** The font size in pixels, or 0 for the default. */
         protected int fontSize;
+        /** An additional style class, or {@code null}. */
         protected String styleClass;
+        /** The action, or {@code null}. */
         protected EventHandler<ActionEvent> onAction;
 
+        /** Initializes a builder with the default values. */
         public ButtonBuilder() {
             text = "";
             color = null;
@@ -216,31 +253,49 @@ public class GuiPrefabs {
             styleClass = null;
         }
 
+        /** Sets the text.
+         * @return This builder.
+         */
         public ButtonBuilder setText(String text) {
             this.text = text;
             return this;
         }
 
+        /** Sets the text color.
+         * @return This builder.
+         */
         public ButtonBuilder setTextColor(Color color) {
             this.color = color;
             return this;
         }
 
+        /** Sets the background color.
+         * @return This builder.
+         */
         public ButtonBuilder setBackgroundColor(Color bgColor) {
             this.bgColor = bgColor;
             return this;
         }
 
+        /** Sets the font size in pixels.
+         * @return This builder.
+         */
         public ButtonBuilder setFontSize(int fontSize) {
             this.fontSize = fontSize;
             return this;
         }
 
+        /** Adds a style class.
+         * @return This builder.
+         */
         public ButtonBuilder setAdditionalStyleClass(String styleClass) {
             this.styleClass = styleClass;
             return this;
         }
 
+        /** Sets the action.
+         * @return This builder.
+         */
         public ButtonBuilder setOnAction(EventHandler<ActionEvent> onAction) {
             this.onAction = onAction;
             return this;
@@ -275,10 +330,12 @@ public class GuiPrefabs {
     }
 
 
+    /** A list cell with a ripple effect when clicked. Its content is a group of nodes, see {@link #getContent()}. */
     public static class RipperListCell<T> extends ListCell<T> {
         private final Group group;
         private final JFXRippler rippler;
 
+        /** Initializes an empty cell. */
         public RipperListCell() {
             super();
             group = new Group();
@@ -300,10 +357,12 @@ public class GuiPrefabs {
             }
         }
 
+        /** Gets the nodes shown in the cell. */
         public final ObservableList<Node> getContent() {
             return group.getChildren();
         }
 
+        /** Shows or hides the content of the cell, e.g. hides it for an empty row. */
         public final void setContentVisible(boolean visible) {
             setGraphic(visible ? group : null);
             setText(null);
@@ -311,6 +370,7 @@ public class GuiPrefabs {
     }
 
 
+    /** The SVG paths of the launcher's icons, and a helper to make an icon node from one. */
     public static class Icons {
         public static final String SVG_INFO = "m12 2c5.514 0 10 4.486 10 10s-4.486 10-10 10-10-4.486-10-10 4.486-10 10-10zm0-2c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm-.001 5.75c.69 0 1.251.56 1.251 1.25s-.561 1.25-1.251 1.25-1.249-.56-1.249-1.25.559-1.25 1.249-1.25zm2.001 12.25h-4v-1c.484-.179 1-.201 1-.735v-4.467c0-.534-.516-.618-1-.797v-1h3v6.265c0 .535.517.558 1 .735v.999z";
         public static final String SVG_INFO_ALT = "m12 0c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm-.001 5.75c.69 0 1.251.56 1.251 1.25s-.561 1.25-1.251 1.25-1.249-.56-1.249-1.25.559-1.25 1.249-1.25zm2.001 12.25h-4v-1c.484-.179 1-.201 1-.735v-4.467c0-.534-.516-.618-1-.797v-1h3v6.265c0 .535.517.558 1 .735v.999z";
@@ -346,7 +406,11 @@ public class GuiPrefabs {
     }
 
 
+    /** Helpers to create the dialogs of the launcher. */
     public static class Dialogs {
+        /** Closes a dialog and gives the focus back to its parent.
+         * @param dialog The dialog, or {@code null} to do nothing.
+         */
         public static void disposeDialog(JFXDialog dialog) {
             if (dialog == null)
                 return;
@@ -355,6 +419,10 @@ public class GuiPrefabs {
             dialog.close();
         }
 
+        /** Creates an empty dialog in the center of a pane.
+         * @param parent The pane the dialog is shown on.
+         * @param overlayClose Whether a click outside the dialog closes it.
+         */
         public static JFXDialog createCenteredDialog(StackPane parent, boolean overlayClose) {
             JFXDialog dialog = new JFXDialog();
             dialog.setDialogContainer(parent);
@@ -363,6 +431,14 @@ public class GuiPrefabs {
             return dialog;
         }
 
+        /** Creates a dialog with a message and an OK button.
+         * @param parent The pane the dialog is shown on.
+         * @param graphic The icon of the title.
+         * @param title The title.
+         * @param header The main text.
+         * @param content The secondary text.
+         * @param detail A long text shown in a read-only text area, or {@code null}.
+         */
         public static JFXDialog createCommonDialog(StackPane parent, Node graphic, String title, String header, String content, String detail) {
             JFXDialog dialog = Dialogs.createCenteredDialog(parent, false);
             VBox body = new VBox();
@@ -383,10 +459,17 @@ public class GuiPrefabs {
             return dialog;
         }
 
+        /** Creates a dialog that asks for a confirmation.
+         * @param onConfirmed Called once the dialog is closed with the OK button.
+         */
         public static JFXDialog createConfirmDialog(StackPane parent, Node graphic, String title, String header, String content, Runnable onConfirmed) {
             return createConfirmDialog(parent, graphic, title, header, content, null, onConfirmed);
         }
 
+        /** Creates a dialog that asks for a confirmation, with a long detail text.
+         * @param detail A long text shown in a read-only text area, or {@code null}.
+         * @param onConfirmed Called once the dialog is closed with the OK button.
+         */
         public static JFXDialog createConfirmDialog(StackPane parent, Node graphic, String title, String header, String content, String detail, Runnable onConfirmed) {
             JFXDialog dialog = Dialogs.createCenteredDialog(parent, true);
             VBox body = new VBox();
@@ -419,6 +502,10 @@ public class GuiPrefabs {
             body.getChildren().add(textArea);
         }
 
+        /** Creates a dialog that shows an error with its stack trace, and lets the user export the logs.
+         * @param parent The pane the dialog is shown on.
+         * @param e The error.
+         */
         public static JFXDialog createErrorDialog(StackPane parent, Throwable e) {
             JFXDialog dialog = Dialogs.createCenteredDialog(parent, false);
 
@@ -608,6 +695,9 @@ public class GuiPrefabs {
             return pathList;
         }
 
+        /** Adds a button to the actions of a dialog.
+         * @param index The position of the button, or a negative number to add it last.
+         */
         public static void attachAction(JFXDialog dialog, Node action, int index) {
             ObservableList<Node> actionList = ((JFXDialogLayout) dialog.getContent()).getActions();
             if (index < 0)
@@ -616,6 +706,7 @@ public class GuiPrefabs {
                 actionList.add(index, action);
         }
 
+        /** Creates the title label of a dialog. */
         public static Label getHeading(Node graphic, String text, Color color) {
             Label label = new Label(text);
             label.setGraphic(graphic);
@@ -625,6 +716,7 @@ public class GuiPrefabs {
             return label;
         }
 
+        /** Creates the main text label of a dialog. */
         public static Label getPrefabsH2(String text) {
             Label h2 = new Label(text);
             h2.setStyle("-fx-font-size:16px");
@@ -633,6 +725,7 @@ public class GuiPrefabs {
             return h2;
         }
 
+        /** Creates the secondary text label of a dialog. */
         public static Label getPrefabsH3(String text) {
             Label h3 = new Label(text);
             h3.setStyle("-fx-font-size:12.5px");
@@ -642,6 +735,9 @@ public class GuiPrefabs {
             return h3;
         }
 
+        /** Creates an OK button that closes the dialog.
+         * @param afterAction Called after the dialog starts closing, or {@code null}.
+         */
         public static Button getOkayButton(JFXDialog dialog, EventHandler<ActionEvent> afterAction) {
             return new ButtonBuilder()
                     .setText(I18n.t("确 认"))
@@ -656,6 +752,9 @@ public class GuiPrefabs {
                     .build();
         }
 
+        /** Creates a cancel button that closes the dialog.
+         * @param afterAction Called after the dialog starts closing, or {@code null}.
+         */
         public static Button getCancelButton(JFXDialog dialog, EventHandler<ActionEvent> afterAction) {
             return new ButtonBuilder()
                     .setText(I18n.t("取 消"))
@@ -672,17 +771,24 @@ public class GuiPrefabs {
     }
 
 
+    /** Helpers for tree tables. */
     public static class Tables {
+        /** Expands every first-level row of a tree table. */
         public static <T> void autoExpandRows(TreeTableView<T> treeTable) {
             TreeItem<T> root = treeTable.getRoot();
             if (root != null)
                 root.getChildren().forEach(child -> child.setExpanded(true));
         }
 
+        /** Shares the width of a tree table among its columns, in proportion to the widest text of each column.
+         * @param paddingX The width not available to the columns (e.g. the scroll bar).
+         */
         public static <T> void autoResizeColumns(TreeTableView<T> treeTable, double paddingX) {
             double totalMaxWidth = 0;
             Map<TreeTableColumn<T, ?>, Double> columnMaxWidthMap = new HashMap<>();
             Text tempText = new Text();
+            if (treeTable.getRoot() == null)
+                return; // Nothing to measure yet
 
             for (TreeTableColumn<T, ?> column : treeTable.getColumns()) {
                 tempText.setText(column.getText());
@@ -712,17 +818,25 @@ public class GuiPrefabs {
     }
 
 
-    /** @since ArkPets 3.0
+    /** Shows one group of nodes at a time among several groups ("peers"), e.g. the pages of a panel.
+     * @since ArkPets 3.0
      */
     public static class PeerNodeComposer {
+        /** The id of the active group, or -1 if none. */
         protected int activatedId;
+        /** The groups, by id. */
         protected final HashMap<Integer, PeerNodeData> peerNodeMap;
 
+        /** Initializes a composer with no group. */
         public PeerNodeComposer() {
             activatedId = -1;
             peerNodeMap = new HashMap<>();
         }
 
+        /** Adds a group.
+         * @throws IllegalArgumentException If the id is negative.
+         * @throws IllegalStateException If the id is already used.
+         */
         protected void add(int id, PeerNodeData nodeData) {
             if (id < 0)
                 throw new IllegalArgumentException("ID can't be negative.");
@@ -731,14 +845,25 @@ public class GuiPrefabs {
             peerNodeMap.put(id, nodeData);
         }
 
+        /** Adds a group of nodes.
+         * @param id The id of the group, not negative and not used yet.
+         */
         public void add(int id, Node... nodes) {
             add(id, new PeerNodeData(nodes, Event::consume, Event::consume));
         }
 
+        /** Adds a group of nodes, with handlers.
+         * @param id The id of the group, not negative and not used yet.
+         * @param onActivating Called when the group is shown.
+         * @param onSuppressing Called when the group is hidden.
+         */
         public void add(int id, EventHandler<ActionEvent> onActivating, EventHandler<ActionEvent> onSuppressing, Node... nodes) {
             add(id, new PeerNodeData(nodes, onActivating, onSuppressing));
         }
 
+        /** Shows the group with the given id and hides the others.
+         * @throws IllegalStateException If there is no such group.
+         */
         public void activate(int id) {
             if (!peerNodeMap.containsKey(id))
                 throw new IllegalStateException("ID not found");
@@ -751,18 +876,23 @@ public class GuiPrefabs {
             activatedId = id;
         }
 
+        /** Shows the given group, or the replacement group if the given one is already shown.
+         * @throws IllegalStateException If there is no such group.
+         */
         public void toggle(int id, int replacementId) {
             if (!peerNodeMap.containsKey(id) || !peerNodeMap.containsKey(replacementId))
                 throw new IllegalStateException("ID not found");
             activate(activatedId == id ? replacementId : id);
         }
 
+        /** Gets the id of the shown group, or -1 if none. */
         public int getActivatedId() {
             return activatedId;
         }
 
         protected record PeerNodeData(Node[] nodes, EventHandler<ActionEvent> onActivating,
                                       EventHandler<ActionEvent> onSuppressing) {
+            /** Shows the nodes, calls the handler and focuses the first node. */
             public void handleActivating() {
                 for (Node node : nodes)
                     activateNode(node);
@@ -772,6 +902,7 @@ public class GuiPrefabs {
                     nodes[0].requestFocus();
             }
 
+            /** Hides the nodes and calls the handler. */
             public void handleSuppressing() {
                 for (Node node : nodes)
                     suppressNode(node);

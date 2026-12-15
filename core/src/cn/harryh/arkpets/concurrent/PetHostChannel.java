@@ -60,6 +60,7 @@ public final class PetHostChannel {
         private ServerSocket serverSocket;
         private volatile boolean running = false;
 
+        /** @param handler What to do when the launcher asks for a pet. */
         public Server(OpenPetHandler handler) {
             this.handler = handler;
         }

@@ -39,9 +39,11 @@ import java.util.concurrent.atomic.AtomicReference;
 /** Utility class for ScrollPanes.
  */
 public final class ScrollUtils {
+    /** The directions of a scroll. */
     public enum ScrollDirection {
         UP(-1), RIGHT(-1), DOWN(1), LEFT(1);
 
+        /** The sign of the scroll value in this direction. */
         public final int intDirection;
 
         ScrollDirection(int intDirection) {

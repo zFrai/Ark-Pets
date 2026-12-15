@@ -14,6 +14,9 @@ import java.util.List;
 import java.util.concurrent.*;
 
 
+/** The thread pool of the launcher, which also starts the external processes (the pet process) and waits for them.
+ * Its threads are daemon threads, so they never keep the launcher alive.
+ */
 public final class ProcessPool implements Executor {
     private final ExecutorService executorService =
             new ThreadPoolExecutor(20,
@@ -33,6 +36,7 @@ public final class ProcessPool implements Executor {
 
     private static volatile ProcessPool instance = null;
 
+    /** Gets the single instance of the pool, creating it on first use. */
     public static ProcessPool getInstance() {
         if (instance == null)
             synchronized (ProcessPool.class) {
@@ -71,10 +75,15 @@ public final class ProcessPool implements Executor {
         }
     }
 
+    /** Stops accepting new tasks. Running tasks are not interrupted. */
     public void shutdown() {
         executorService.shutdown();
     }
 
+    /** Starts a process with the given command line, inheriting the I/O of this process.
+     * @param command The command and its arguments.
+     * @return A future completed with the exit code once the process ends.
+     */
     public Future<ProcessResult> submit(List<String> command) {
         FutureTask<ProcessResult> task = new FutureTask<>(() -> {
             // Process execution
@@ -93,6 +102,12 @@ public final class ProcessPool implements Executor {
         return task;
     }
 
+    /** Starts a new JVM that runs the main method of the given class, with the same Java and classpath as this one.
+     * @param clazz The class with the main method.
+     * @param jvmArgs The JVM options, e.g. the heap size.
+     * @param args The arguments of the main method.
+     * @return A future completed with the exit code once the process ends.
+     */
     public Future<ProcessResult> submit(Class<?> clazz, List<String> jvmArgs, List<String> args) {
         // Attributes preparation
         String javaHome = System.getProperty("java.home");
@@ -111,11 +126,19 @@ public final class ProcessPool implements Executor {
     }
 
 
+    /** The result of an ended process.
+     * @param exitValue The exit code.
+     * @param processId The id the process had.
+     */
     public record ProcessResult(int exitValue, long processId) {
+        /** Whether the process ended normally (exit code 0). */
         public boolean isSuccess() {
             return exitValue == 0;
         }
 
+        /** Converts a failure into an exception, which carries the crash details the process wrote, if any.
+         * @return The exception, or {@code null} if the process succeeded.
+         */
         public UnexpectedExitCodeException toException() {
              if (isSuccess())
                 return null;
@@ -124,10 +147,16 @@ public final class ProcessPool implements Executor {
     }
 
 
+    /** Thrown when a process ends with a non-zero exit code. Its cause is the exception the process recorded in its
+     * telemetry write-ahead log before crashing, if any.
+     */
     public static class UnexpectedExitCodeException extends Exception {
         private final int exitCode;
         private final long processId;
 
+        /** @param exitCode The exit code.
+         * @param processId The id of the process, used to find its log.
+         */
         public UnexpectedExitCodeException(int exitCode, long processId) {
             this.exitCode = exitCode;
             this.processId = processId;
@@ -142,6 +171,7 @@ public final class ProcessPool implements Executor {
             return "The process exited with a non-zero exit code: " + exitCode;
         }
 
+        /** Gets the id the process had. */
         public long getProcessId() {
             return processId;
         }

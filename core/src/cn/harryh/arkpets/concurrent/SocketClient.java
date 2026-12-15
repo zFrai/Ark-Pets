@@ -17,15 +17,23 @@ import java.util.UUID;
 import static cn.harryh.arkpets.Const.*;
 
 
+/** The client side of the tray channel, used by each pet to show its menu in the launcher's tray icon.
+ * When the launcher is not running, the pet keeps retrying in the background and shows its own tray icon meanwhile.
+ */
 public class SocketClient {
     private volatile boolean connected = false;
     private volatile boolean intentionalClose = false;
     private SocketSession session;
     private Timer timer;
 
+    /** Initializes a disconnected client. */
     public SocketClient() {
     }
 
+    /** Tries to connect every few seconds in the background until it succeeds.
+     * @param onConnected Called once connected.
+     * @param session The session to use for the connection.
+     */
     public void connectWithRetry(Runnable onConnected, SocketSession session) {
         if (timer != null)
             timer.cancel();
@@ -46,6 +54,10 @@ public class SocketClient {
         );
     }
 
+    /** Tries to connect once. Does nothing if already connected or if the client was closed on purpose.
+     * @param onConnected Called once connected.
+     * @param session The session to use for the connection.
+     */
     public void connect(Runnable onConnected, SocketSession session) {
         if (connected || intentionalClose)
             return;
@@ -78,6 +90,7 @@ public class SocketClient {
         intentionalClose = true;
     }
 
+    /** Closes the connection on purpose and stops retrying. */
     public void disconnect() {
         intentionalClose = true;
         if (timer != null) {
@@ -90,21 +103,31 @@ public class SocketClient {
             session.close();
     }
 
+    /** Whether the client is connected to the launcher. */
     public boolean isConnected() {
         return connected;
     }
 
+    /** Sends a request to the launcher. Does nothing if not connected.
+     * @param socketData The request.
+     */
     public void sendRequest(SocketData socketData) {
         if (connected && session != null)
             session.send(JSONObject.toJSONString(socketData));
     }
 
 
+    /** The session of a pet: applies the requests of the launcher's tray menu to the pet's tray, and reconnects
+     * if the connection breaks.
+     */
     public static class ClientSocketSession extends SocketSession {
         private final SocketClient client;
         private final MemberTrayImpl memberTray;
         private UUID uuid = null;
 
+        /** @param client The client that owns this session.
+         * @param memberTray The tray of the pet.
+         */
         public ClientSocketSession(SocketClient client, MemberTrayImpl memberTray) {
             super();
             this.client = client;

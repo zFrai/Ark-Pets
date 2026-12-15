@@ -3,6 +3,7 @@
  */
 package cn.harryh.arkpets.platform;
 
+/** A startup config for the systems without auto-startup support: everything is unavailable. */
 public class NullStartupConfig extends StartupConfig {
     @Override
     public boolean addStartup() {
