@@ -8,14 +8,22 @@ import com.alibaba.fastjson2.JSONObject;
 import com.alibaba.fastjson2.annotation.JSONField;
 
 import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.io.Serializable;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Objects;
+import java.util.Properties;
 
 
 /** The models dataset ({@code models_data.json}): the list of every available model and where its files are stored. */
 public class ModelsDataset {
+    /** The resource with the English names of the enemies, keyed by asset id. */
+    private static final String enemyNamesPath = "/lang/enemy_names_en.properties";
+
     /** The storage directory of each model type. */
     public final HashMap<String, File> storageDirectory;
     /** The display name of each sort tag. */
@@ -56,6 +64,7 @@ public class ModelsDataset {
 
         if (bean.data == null || bean.data.isEmpty())
             throw new DatasetKeyException("data");
+        Properties enemyNames = null;
         data = new ModelItemGroup();
         for (String key : bean.data.keySet()) {
             // Pre deserialization
@@ -65,6 +74,14 @@ public class ModelsDataset {
                 throw new DatasetKeyException("type");
             modelItem.key = key;
             modelItem.assetDir = Path.of(storageDirectory.get(modelItem.type).toString(), key).toFile();
+            // The dataset is built from the Chinese server, so enemies have no English name.
+            // Fill it from the global server names, which also makes them searchable in English.
+            if ("Enemy".equals(modelItem.type) && modelItem.assetId != null
+                    && (modelItem.appellation == null || modelItem.appellation.isBlank())) {
+                if (enemyNames == null)
+                    enemyNames = loadEnemyNames();
+                modelItem.appellation = enemyNames.getProperty(modelItem.assetId);
+            }
             // Compatible to lower version dataset
             if (modelItem.assetList == null && modelItem.assetId != null && modelItem.checksum != null) {
                 HashMap<String, Object> defaultFileMap = new HashMap<>();
@@ -79,6 +96,20 @@ public class ModelsDataset {
         arkPetsCompatibility = new Version(bean.arkPetsCompatibility);
     }
 
+
+    /** Loads the English names of the enemies.
+     * @return The names keyed by asset id, empty if the resource is missing or unreadable.
+     */
+    private static Properties loadEnemyNames() {
+        Properties names = new Properties();
+        try (InputStream in = ModelsDataset.class.getResourceAsStream(enemyNamesPath)) {
+            if (in != null)
+                names.load(new InputStreamReader(in, StandardCharsets.UTF_8));
+        } catch (IOException ignored) {
+            // Missing names only mean the enemies keep their Chinese name.
+        }
+        return names;
+    }
 
     /** Thrown when a required key of the dataset is missing or invalid. */
     public static class DatasetKeyException extends IllegalArgumentException {
