@@ -103,7 +103,13 @@ public final class Const {
     public static final List<Pattern> titleBlacklist = Arrays.stream(new String[]{
             "KeyShowView",       // Carnac
             "keyviz",            // Keyviz
-            "KeyCastOW"          // KeyCastOW
+            "KeyCastOW",         // KeyCastOW
+            // Seelen UI dock and toolbar: full-width, mostly transparent windows that would
+            // otherwise act as a floor above the real bottom of the screen (titles are localized).
+            "^Muelle/Barra de Muelle$",
+            "^Barra de herramientas Fancy$",
+            "^Dock$",
+            "^Fancy Toolbar$"
     }).map(Pattern::compile).toList();
 
     // 3rd-party distribution constants
