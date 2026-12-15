@@ -89,6 +89,11 @@ public final class Const {
     public static final String serverHost           = "localhost";
     public static final int[] serverPorts           = {8686, 8866, 8989, 8899, 8800};
     public static final int reconnectDelayMillis    = 5 * 1000;
+    // [Single-process] Ports of the channel the launcher uses to ask the running pet process to open one more pet.
+    // It is separate from the tray channel above (serverPorts), so that each channel keeps a single job.
+    public static final int[] petHostPorts          = {8687, 8867, 8990, 8900, 8801};
+    // [Single-process] How long the launcher waits for the pet process to open a pet before reporting a failure.
+    public static final int petHostOpenTimeoutMillis = 30 * 1000;
 
     // Misc constants
     public static final Pattern ipPortRegex     = Pattern.compile(

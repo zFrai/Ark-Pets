@@ -9,7 +9,6 @@ import cn.harryh.arkpets.concurrent.SocketClient;
 import cn.harryh.arkpets.concurrent.SocketData;
 import cn.harryh.arkpets.concurrent.SocketSession;
 import cn.harryh.arkpets.utils.Logger;
-import com.badlogic.gdx.Gdx;
 
 import javax.swing.*;
 import java.awt.*;
@@ -32,7 +31,7 @@ public class MemberTrayImpl extends MemberTray {
     public volatile AnimData keepAnim;
 
     /** Initializes a per-character tray icon instance for an ArkPets. <br/>
-     * Must be used after Gdx.app was initialized.
+     * Must be used after Gdx.app was initialized. Must be created from the pet's own create().
      * @param boundArkPets The ArkPets instance that bound to the tray icon.
      * @param client The socket client that bound to the tray icon.
      */
@@ -94,14 +93,16 @@ public class MemberTrayImpl extends MemberTray {
     @Override
     public void onExit() {
         Logger.info("MemberTray", "Request to exit");
-        Gdx.app.postRunnable(() -> arkPets.cha.setAlpha(0f));
+        // [Single-process] Tasks go to this pet's own window (arkPets.postRunnable), not to the whole app.
+        arkPets.postRunnable(() -> arkPets.cha.setAlpha(0f));
         runOnEdt(this::remove);
 
         Timer exitTimer = new Timer("MemberTray-Exit", true);
         exitTimer.schedule(new TimerTask() {
             @Override
             public void run() {
-                Gdx.app.postRunnable(Gdx.app::exit);
+                // [Single-process] Close only this pet. Gdx.app.exit() would close every pet of the process.
+                arkPets.closePet();
                 exitTimer.cancel();
             }
         }, (int) durationNormal.toMillis());
@@ -110,7 +111,7 @@ public class MemberTrayImpl extends MemberTray {
     @Override
     public void onChangeStage() {
         Logger.info("MemberTray", "Request to change stage");
-        Gdx.app.postRunnable(arkPets::changeStage);
+        arkPets.postRunnable(arkPets::changeStage);
         runOnEdt(() -> {
             if (keepAnim != null) {
                 keepAnim = null;
@@ -123,7 +124,7 @@ public class MemberTrayImpl extends MemberTray {
     @Override
     public void onTransparentDis() {
         Logger.info("MemberTray", "Transparent disabled");
-        Gdx.app.postRunnable(() -> arkPets.setTransparentMode(false));
+        arkPets.postRunnable(() -> arkPets.setTransparentMode(false));
         runOnEdt(() -> {
             popMenu.remove(optTransparentDis);
             popMenu.add(optTransparentEn, 2);
@@ -133,7 +134,7 @@ public class MemberTrayImpl extends MemberTray {
     @Override
     public void onTransparentEn() {
         Logger.info("MemberTray", "Transparent enabled");
-        Gdx.app.postRunnable(() -> arkPets.setTransparentMode(true));
+        arkPets.postRunnable(() -> arkPets.setTransparentMode(true));
         runOnEdt(() -> {
             popMenu.remove(optTransparentEn);
             popMenu.add(optTransparentDis, 2);
@@ -171,6 +172,12 @@ public class MemberTrayImpl extends MemberTray {
             popMenu.removeAll();
             popWindow.dispose();
             client.disconnect();
+            // [Single-process] The isolated tray icon used to vanish when the pet process ended. Now the
+            // process may keep running other pets, so the icon of this pet must be removed explicitly.
+            if (icon != null) {
+                SystemTray.getSystemTray().remove(icon);
+                icon = null;
+            }
         });
     }
 

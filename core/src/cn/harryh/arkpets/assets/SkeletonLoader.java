@@ -203,13 +203,16 @@ public class SkeletonLoader {
         }
     }
 
-    /** Loads the skeleton data with the texture atlas from the given atlas file.
+    /** Loads the texture atlas from the given atlas file.
+     * <p>
+     * [Single-process] Split out of {@link #loadSkeletonDataWith(FileHandle, float, boolean)} so that the
+     * caller keeps the atlas and can dispose its textures when the pet closes. With one process per pet the
+     * OS freed them on exit, but now the process outlives the pet, so they would leak otherwise.
      * @param atlasFile The file handle of the texture atlas file.
-     * @param scale The scale factor to be applied to the skeleton data.
      * @param forceMipmap Whether to force enable mipmapping for the atlas textures.
-     * @return A skeleton data instance.
+     * @return A texture atlas instance, which the caller must dispose.
      */
-    public SkeletonData loadSkeletonDataWith(FileHandle atlasFile, float scale, boolean forceMipmap) {
+    public static TextureAtlas loadAtlas(FileHandle atlasFile, boolean forceMipmap) {
         TextureAtlasData atlasData = new TextureAtlasData(atlasFile, atlasFile.parent(), false);
         if (forceMipmap) {
             for (TextureAtlasData.Page page : atlasData.getPages()) {
@@ -217,7 +220,17 @@ public class SkeletonLoader {
                 page.useMipMaps = true;
             }
         }
-        return loadSkeletonDataWith(new TextureAtlas(atlasData), scale);
+        return new TextureAtlas(atlasData);
+    }
+
+    /** Loads the skeleton data with the texture atlas from the given atlas file.
+     * @param atlasFile The file handle of the texture atlas file.
+     * @param scale The scale factor to be applied to the skeleton data.
+     * @param forceMipmap Whether to force enable mipmapping for the atlas textures.
+     * @return A skeleton data instance.
+     */
+    public SkeletonData loadSkeletonDataWith(FileHandle atlasFile, float scale, boolean forceMipmap) {
+        return loadSkeletonDataWith(loadAtlas(atlasFile, forceMipmap), scale);
     }
 
     protected static String fixString(String s) {

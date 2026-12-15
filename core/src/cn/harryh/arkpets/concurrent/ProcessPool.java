@@ -27,6 +27,10 @@ public final class ProcessPool implements Executor {
                         return thread;
                     });
 
+    // [Single-process] The processes started by this pool that are still running, so that the launcher can
+    // close the pet process when it exits (the pets must not outlive the launcher by default).
+    private final java.util.Set<Process> liveProcesses = ConcurrentHashMap.newKeySet();
+
     private static volatile ProcessPool instance = null;
 
     public static ProcessPool getInstance() {
@@ -49,6 +53,24 @@ public final class ProcessPool implements Executor {
         }
     }
 
+    /** Waits for the started processes to end by themselves, then forcibly ends those still running.
+     * [Single-process] Used when the launcher exits: the pets are first asked to close nicely through the tray
+     * channel, and this makes sure the pet process does not stay behind if that request did not reach it.
+     * @param graceMillis How long to wait before forcing.
+     */
+    public void destroyAll(long graceMillis) {
+        long deadline = System.currentTimeMillis() + graceMillis;
+        for (Process process : liveProcesses) {
+            try {
+                long left = Math.max(0, deadline - System.currentTimeMillis());
+                if (!process.waitFor(left, TimeUnit.MILLISECONDS))
+                    process.destroy();
+            } catch (InterruptedException e) {
+                process.destroy();
+            }
+        }
+    }
+
     public void shutdown() {
         executorService.shutdown();
     }
@@ -58,7 +80,13 @@ public final class ProcessPool implements Executor {
             // Process execution
             ProcessBuilder builder = new ProcessBuilder(command);
             Process process = builder.inheritIO().start();
-            int exitValue = process.waitFor();
+            liveProcesses.add(process);
+            int exitValue;
+            try {
+                exitValue = process.waitFor();
+            } finally {
+                liveProcesses.remove(process);
+            }
             return new ProcessResult(exitValue, process.pid());
         });
         executorService.submit(task);

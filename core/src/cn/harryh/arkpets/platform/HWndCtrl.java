@@ -150,13 +150,24 @@ public abstract class HWndCtrl {
         }
 
         public String getIdleTitle() {
+            return getIdleTitle(java.util.Collections.emptySet());
+        }
+
+        /** Gets a title that is used by no window and is not in the given reserved set.
+         * <p>
+         * [Single-process] All the pets now live in one process, and a new pet window is only created on the
+         * next frame of the render loop. Two pets requested in a row would therefore both see the same title
+         * as idle, so the caller passes the titles it has already handed out but whose windows don't exist yet.
+         * @param reserved The titles that are taken although their windows may not exist yet.
+         */
+        public String getIdleTitle(java.util.Collection<String> reserved) {
             String title = String.format(zeroNameFormat);
-            if (WindowSystem.findWindow(null, title) == null) {
+            if (!reserved.contains(title) && WindowSystem.findWindow(null, title) == null) {
                 return title;
             } else {
                 for (int cur = 2; cur <= 1024; cur++) {
                     title = String.format(numberedNameFormat, cur);
-                    if (WindowSystem.findWindow(null, title) == null)
+                    if (!reserved.contains(title) && WindowSystem.findWindow(null, title) == null)
                         return title;
                 }
                 throw new IllegalStateException("Failed to get idle title.");

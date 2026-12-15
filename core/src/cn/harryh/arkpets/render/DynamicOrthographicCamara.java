@@ -165,6 +165,17 @@ public class DynamicOrthographicCamara extends OrthographicCamera {
         setInsert(maxInsert);
     }
 
+    /** Releases the cached frame buffer.
+     * [Single-process] A frame buffer belongs to the GL context of its own window (unlike textures, it is not
+     * shared between windows), so it must be disposed while that window's context is current.
+     */
+    public void dispose() {
+        if (fbo != null) {
+            fbo.dispose();
+            fbo = null;
+        }
+    }
+
     @Override
     public String toString() {
         return "DynamicOrthographicCamara " + getWidth() + "*" + getHeight() + " {Insert: " + curInsert + "}";

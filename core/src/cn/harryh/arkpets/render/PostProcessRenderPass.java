@@ -112,4 +112,16 @@ public class PostProcessRenderPass {
                 false, true);
         batch.end();
     }
+
+    /** Releases the GPU resources of this render pass.
+     * [Single-process] Needed now that closing a pet no longer ends the process.
+     */
+    public void dispose() {
+        batch.dispose();
+        shader.dispose(); // The batch only disposes the shader it created itself, not a custom one
+        if (bgTexture != null) {
+            bgTexture.dispose();
+            bgTexture = null;
+        }
+    }
 }

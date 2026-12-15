@@ -45,6 +45,8 @@ public class ArkChar {
     private final PostProcessRenderPass postProcessRenderPass;
     private final TransitionFloat offsetY;
     private final Skeleton skeleton;
+    // [Single-process] Kept so that its textures can be freed when the pet closes, see dispose()
+    private com.badlogic.gdx.graphics.g2d.TextureAtlas atlas;
 
     private final AnimComposer composer;
     private final AnimationState animationState;
@@ -87,7 +89,8 @@ public class ArkChar {
                     skeletonLoader = skeletonLoader.fixed();
                     Logger.warn("Character", "Skeleton fixed");
                 }
-                skeletonData = skeletonLoader.loadSkeletonDataWith(atlasFile, scale * skelBaseScale, config.render_enable_mipmap);
+                atlas = SkeletonLoader.loadAtlas(atlasFile, config.render_enable_mipmap);
+                skeletonData = skeletonLoader.loadSkeletonDataWith(atlas, scale * skelBaseScale);
                 Logger.info("Character", "Skeleton loaded with Spine version " + skeletonLoader.version);
             } catch (Exception e) {
                 Logger.error("Character", "Failed to load skeleton, details see below.", e);
@@ -133,6 +136,20 @@ public class ArkChar {
         camera.setInsertMaxed();
         // 8.Animation mixing
         animList.applyCompleteAnimMix(asd, config.render_animation_mixture);
+    }
+
+    /** Releases every GPU resource of this character (atlas textures, frame buffer, batches and shaders).
+     * [Single-process] Before, the OS freed them when the pet process ended. Now the process keeps running
+     * after a pet closes, so they must be freed explicitly, with this pet's window context current.
+     */
+    public void dispose() {
+        spineRenderPass.dispose();
+        postProcessRenderPass.dispose();
+        camera.dispose();
+        if (atlas != null) {
+            atlas.dispose();
+            atlas = null;
+        }
     }
 
     /** Sets the canvas with the specified background color.

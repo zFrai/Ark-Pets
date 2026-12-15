@@ -7,6 +7,7 @@ import cn.harryh.arkpets.ArkConfig;
 import cn.harryh.arkpets.ArkHomeFX;
 import cn.harryh.arkpets.EmbeddedLauncher;
 import cn.harryh.arkpets.concurrent.ProcessPool;
+import cn.harryh.arkpets.concurrent.PetHostChannel;
 import cn.harryh.arkpets.guitasks.DeleteTempFilesTask;
 import cn.harryh.arkpets.guitasks.GuiTask;
 import cn.harryh.arkpets.guitasks.requests.CheckAppUpdateTask;
@@ -34,6 +35,7 @@ import javafx.scene.shape.SVGPath;
 import javafx.scene.text.Text;
 import javafx.util.Duration;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -46,7 +48,11 @@ import static cn.harryh.arkpets.Const.*;
 
 public final class RootModule implements Controller<ArkHomeFX> {
     public Handbook trayExitHandbook = new TrayExitHandBook();
-    public ProcessPool.UnexpectedExitCodeException lastLaunchFailed;
+    // [Single-process] Widened from UnexpectedExitCodeException: a pet opened inside the running pet process
+    // has no exit code of its own, so its failure is reported with a plain exception.
+    public volatile Exception lastLaunchFailed;
+    // [Single-process] Serializes the launches, see startArkPetsCore().
+    private static final Object petProcessLock = new Object();
     public GuiPrefabs.PeerNodeComposer moduleWrapperComposer;
 
     @FXML
@@ -185,7 +191,29 @@ public final class RootModule implements Controller<ArkHomeFX> {
                 // Start ArkPets core.
                 Logger.info("Launcher", "Launching " + app.config.character_asset);
                 Logger.debug("Launcher", "With args " + args);
-                Future<ProcessPool.ProcessResult> future = ProcessPool.getInstance().submit(EmbeddedLauncher.class, coreJvmArgs, args);
+                Future<ProcessPool.ProcessResult> future;
+                // [Single-process] All the pets live in one process. If it is already running, ask it to open one
+                // more window instead of starting a new process. The lock makes a second click wait until the
+                // process started by the first click is listening, so that both pets end up in the same process.
+                synchronized (petProcessLock) {
+                    PetHostChannel.Answer answer = PetHostChannel.Client.requestOpen(getCustomConfigFile());
+                    if (answer.result() == PetHostChannel.Result.OPENED) {
+                        Logger.info("Launcher", "Opened the pet in the running pet process");
+                        return true;
+                    }
+                    if (answer.result() == PetHostChannel.Result.FAILED) {
+                        Logger.warn("Launcher", "The running pet process failed to open the pet: " + answer.message());
+                        lastLaunchFailed = new IllegalStateException("The pet process failed to open the pet: " + answer.message());
+                        return false;
+                    }
+                    // No pet process yet: start it, with this pet as its first one.
+                    future = ProcessPool.getInstance().submit(EmbeddedLauncher.class, coreJvmArgs, args);
+                    long deadline = System.currentTimeMillis() + petHostOpenTimeoutMillis;
+                    while (!future.isDone() && System.currentTimeMillis() < deadline
+                            && !PetHostChannel.Client.isHostRunning()) {
+                        Thread.sleep(200);
+                    }
+                }
                 // ArkPets core finalized.
                 if (!future.get().isSuccess()) {
                     int exitCode = future.get().exitValue();
@@ -202,6 +230,20 @@ public final class RootModule implements Controller<ArkHomeFX> {
                 Logger.error("Launcher", "Detected an unexpected failure of an ArkPets thread, details see below.", task.getException())
         );
         thread.start();
+    }
+
+    /** Gets the config file given to the launcher with {@code --config}, or {@code null} for the default one.
+     * [Single-process] A pet opened in the running pet process does not get the launcher's arguments, so the
+     * custom config path is sent along with the request.
+     */
+    private static File getCustomConfigFile() {
+        String[] args = ArgPending.argCache;
+        if (args == null)
+            return null;
+        for (int i = 0; i < args.length - 1; i++)
+            if ("--config".equals(args[i]))
+                return new File(args[i + 1]);
+        return null;
     }
 
     /** Configures the basic network settings and fetches a regular check-app-up-date request from the ArkPets server.

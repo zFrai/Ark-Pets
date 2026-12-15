@@ -148,6 +148,9 @@ public class ArkHomeFX extends Application {
         if (config != null && config.launcher_solid_exit) {
             // Notify ArkPets core instances that connected to this app to close.
             HostTray.getInstance().forEachMemberTray(memberTray -> memberTray.sendOperation(SocketData.Operation.LOGOUT));
+            // [Single-process] All the pets share one process now. If it did not get the request above (e.g. a pet
+            // not yet connected to the tray), close it anyway once the pets had time to close nicely.
+            ProcessPool.getInstance().destroyAll(2000);
         }
         SocketServer.getInstance().stopServer();
         ProcessPool.getInstance().shutdown();
