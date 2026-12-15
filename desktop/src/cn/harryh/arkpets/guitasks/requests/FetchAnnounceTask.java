@@ -19,9 +19,14 @@ import static cn.harryh.arkpets.Const.PathConfig.urlOfficialApi;
 import static cn.harryh.arkpets.network.api.AppQueryAnnouncement.AnnounceItem;
 
 
+/** Downloads the announcements of ArkPets. */
 public class FetchAnnounceTask extends FetchAsDataTask {
     private final ObservableList<AnnounceItem> acceptor;
 
+    /** @param parent The pane the progress dialog is shown on.
+     * @param style How the task is shown.
+     * @param acceptor The list the announcements are put in.
+     */
     public FetchAnnounceTask(StackPane parent, GuiTaskStyle style, ObservableList<AnnounceItem> acceptor) {
         super(parent, style);
         this.acceptor = acceptor;
@@ -44,7 +49,8 @@ public class FetchAnnounceTask extends FetchAsDataTask {
         // When finished downloading the latest app ver-info:
         try {
             AppQueryAnnouncement value = json.toJavaObject(AppQueryAnnouncement.class);
-            if (value.code == 0) {
+            // Compared as an Integer, so that an answer without a code counts as an API failure instead of a crash
+            if (Integer.valueOf(0).equals(value.code)) {
                 acceptor.setAll(Objects.requireNonNull(value.data.contents));
             } else {
                 // On API failed:

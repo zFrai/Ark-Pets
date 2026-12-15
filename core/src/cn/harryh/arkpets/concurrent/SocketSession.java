@@ -13,14 +13,19 @@ import java.net.Socket;
 import java.net.SocketException;
 
 
+/** A connection of the tray channel that reads one line at a time on its own thread (see {@link #run()}). */
 abstract public class SocketSession implements Runnable {
+    /** The connected socket. */
     protected Socket target;
+    /** Reads the lines received. */
     protected BufferedReader in;
+    /** Writes the lines sent. */
     protected PrintWriter out;
     private boolean hasTarget = false;
     private boolean hasRun = false;
     private boolean hasClosed = false;
 
+    /** Initializes a session; {@link #setTarget(Socket)} must be called before it runs. */
     public SocketSession() {
     }
 
@@ -38,10 +43,12 @@ abstract public class SocketSession implements Runnable {
         }
     }
 
+    /** Gets the address of the other side, or {@code "0.0.0.0"} if not connected. */
     public final String getHostAddress() {
         return target != null ? target.getInetAddress().getHostAddress() : "0.0.0.0";
     }
 
+    /** Gets the port of the other side, or 0 if not connected. */
     public final int getPort() {
         return target != null ? target.getPort() : 0;
     }

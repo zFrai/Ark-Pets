@@ -10,10 +10,18 @@ import javafx.concurrent.Task;
 import javafx.scene.layout.StackPane;
 
 
+/** Extracts a zip archive into a directory. */
 abstract public class UnzipTask extends GuiTask {
+    /** The zip archive. */
     protected final String zipPath;
+    /** The directory to extract to. */
     protected final String destPath;
 
+    /** @param parent The pane the progress dialog is shown on.
+     * @param style How the task is shown.
+     * @param zipPath The zip archive.
+     * @param destPath The directory to extract to.
+     */
     public UnzipTask(StackPane parent, GuiTaskStyle style, String zipPath, String destPath) {
         super(parent, style);
         this.zipPath = zipPath;

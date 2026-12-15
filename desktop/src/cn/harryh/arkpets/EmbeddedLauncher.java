@@ -14,7 +14,6 @@ import cn.harryh.arkpets.utils.ArgPending;
 import cn.harryh.arkpets.utils.Logger;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Application;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3ApplicationConfiguration;
-import com.badlogic.gdx.graphics.Color;
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.glfw.GLFWErrorCallback;
 import org.lwjgl.system.Configuration;
@@ -33,10 +32,14 @@ import static cn.harryh.arkpets.Const.*;
  * @see ArkPets
  */
 public class EmbeddedLauncher {
+    /** The config file given with {@code --config}, or {@code null} for the default one. */
     public static File customConfig;
 
     // Please note that on macOS your application needs to be started with the -XstartOnFirstThread JVM argument
 
+    /** Starts the pet process, with its first pet.
+     * @param args The command line arguments, e.g. {@code --config <file>}.
+     */
     public static void main(String[] args) {
         // Disable assistive technologies
         System.setProperty("javax.accessibility.assistive_technologies", "");
@@ -108,6 +111,7 @@ public class EmbeddedLauncher {
                         performanceSampler == null ? null : performanceSampler.snapshot()
                 ));
 
+        PetHost host = null;
         try {
             WindowSystem.init();
             Lwjgl3ApplicationConfiguration config = new Lwjgl3ApplicationConfiguration();
@@ -118,18 +122,11 @@ public class EmbeddedLauncher {
             // Configure FPS
             config.setForegroundFPS(fpsDefault);
             config.setIdleFPS(fpsDefault);
-            // Configure window layout
-            config.setDecorated(false);
-            config.setResizable(false);
-            config.setWindowedMode(coreWidthDefault, coreHeightDefault);
-            config.setWindowPosition(0, 0);
-            // Configure window title
-            final String TITLE = coreTitleManager.getIdleTitle();
-            config.setTitle(TITLE);
-            // Configure window display
-            config.setInitialVisible(true);
+            // Configure window display (shared by every pet window of the process)
             config.setTransparentFramebuffer(true);
-            config.setInitialBackgroundColor(Color.CLEAR);
+            // [Single-process] The window layout and title are now set by PetHost.configureWindow, because the
+            // pets opened later in this same process need exactly the same window settings.
+            final String TITLE = coreTitleManager.getIdleTitle();
             // Handle GLFW error
             GLFW.glfwSetErrorCallback(new GLFWErrorCallback() {
                 @Override
@@ -141,14 +138,28 @@ public class EmbeddedLauncher {
                 }
             });
             // Instantiate the App
-            Lwjgl3Application app = new Lwjgl3Application(new ArkPets(TITLE, appConfig, performanceSampler), config);
+            // [Single-process] The app starts with the first pet. PetHost then listens for the launcher's requests
+            // and opens every further pet as one more window of this same app. This call returns once all of them close.
+            host = new PetHost(performanceSampler);
+            new Lwjgl3Application(host.createFirstPet(appConfig, TITLE, config), config);
+            host.stop();
         } catch (Exception e) {
+            if (host != null)
+                host.stop();
             WindowSystem.free();
             Logger.error("System", "A fatal error occurs in the runtime of Lwjgl3Application, details see below.", e);
             session.crash(e);
             System.exit(-1);
         }
         WindowSystem.free();
+        // [Single-process] A crash of the first pet no longer escapes the app (so that it cannot take other pets
+        // down), so it is reported here, keeping the old behaviour for the launcher: a non-zero exit code.
+        Throwable startupError = host == null ? null : host.getStartupError();
+        if (startupError != null) {
+            Logger.error("System", "The pet failed to start, details see below.", startupError);
+            session.crash(startupError instanceof Exception ex ? ex : new RuntimeException(startupError));
+            System.exit(-1);
+        }
         Logger.info("System", "Exited from EmbeddedLauncher successfully");
         session.finish();
         System.exit(0);

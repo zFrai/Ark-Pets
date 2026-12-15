@@ -13,9 +13,13 @@ import java.net.URL;
 import static cn.harryh.arkpets.Const.PathConfig.tempDirPath;
 
 
+/** Downloads the models dataset file. */
 public class DownloadModelDatasetTask extends FetchAsFileTask {
     private SourceStrategy.Source selectedSource;
 
+    /** @param parent The pane the progress dialog is shown on.
+     * @param style How the task is shown.
+     */
     public DownloadModelDatasetTask(StackPane parent, GuiTaskStyle style) {
         super(parent, style, tempDirPath);
         selectedSource = null;

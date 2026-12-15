@@ -26,6 +26,7 @@ public final class FxmlDocumentController {
 
     private Consumer<String> hyperlinkConsumer;
 
+    /** Initializes an empty document. */
     public FxmlDocumentController() {
         hyperlinkConsumer = null;
         Platform.runLater(() -> {

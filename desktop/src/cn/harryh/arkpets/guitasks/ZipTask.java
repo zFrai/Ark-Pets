@@ -17,16 +17,29 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 
+/** Creates a zip archive from some files, e.g. to export the logs. */
 public class ZipTask extends GuiTask {
+    /** The zip archive to create. */
     protected final String zipPath;
+    /** The files to add: the path of each file, and its name in the archive. */
     protected final Map<String, String> contents;
 
+    /** @param parent The pane the progress dialog is shown on.
+     * @param style How the task is shown.
+     * @param zipPath The zip archive to create.
+     * @param contents The path of each file, and its name in the archive.
+     */
     public ZipTask(StackPane parent, GuiTaskStyle style, String zipPath, Map<String, String> contents) {
         super(parent, style);
         this.zipPath = zipPath;
         this.contents = contents;
     }
 
+    /** @param parent The pane the progress dialog is shown on.
+     * @param style How the task is shown.
+     * @param zipPath The zip archive to create.
+     * @param contents The paths of the files, added at the root of the archive with their own names.
+     */
     public ZipTask(StackPane parent, GuiTaskStyle style, String zipPath, List<String> contents) {
         super(parent, style);
         this.zipPath = zipPath;

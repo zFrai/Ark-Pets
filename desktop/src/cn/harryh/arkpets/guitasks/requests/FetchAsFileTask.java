@@ -24,11 +24,20 @@ abstract public class FetchAsFileTask extends FetchTask {
     private final File localDir;
     private File localFile;
 
+    /** @param parent The pane the progress dialog is shown on.
+     * @param style How the task is shown.
+     * @param localDirPath The directory the file is downloaded into.
+     * @param contentLengthLimit The largest file accepted, in bytes.
+     */
     public FetchAsFileTask(StackPane parent, GuiTaskStyle style, String localDirPath, long contentLengthLimit) {
         super(parent, style, contentLengthLimit);
         localDir = new File(localDirPath);
     }
 
+    /** @param parent The pane the progress dialog is shown on.
+     * @param style How the task is shown.
+     * @param localDirPath The directory the file is downloaded into.
+     */
     public FetchAsFileTask(StackPane parent, GuiTaskStyle style, String localDirPath) {
         this(parent, style, localDirPath, 4L << 30); // 4 GB for default
     }

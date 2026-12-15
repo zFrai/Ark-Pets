@@ -13,6 +13,7 @@ import com.esotericsoftware.spine.utils.TwoColorPolygonBatch;
 /** The class represents the render pass which draws the spine skeleton into the camera's frame buffer.
  */
 public class SpineRenderPass {
+    /** The camera whose viewport this pass draws to. */
     protected final DynamicOrthographicCamara camera;
 
     private final TwoColorPolygonBatch batch;
@@ -60,5 +61,13 @@ public class SpineRenderPass {
         batch.begin();
         renderer.draw(batch, skeleton);
         batch.end();
+    }
+
+    /** Releases the GPU resources of this render pass.
+     * [Single-process] Needed now that closing a pet no longer ends the process.
+     */
+    public void dispose() {
+        batch.dispose();
+        shader.dispose(); // The batch only disposes the shader it created itself, not a custom one
     }
 }

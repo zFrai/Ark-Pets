@@ -11,6 +11,7 @@ import java.nio.charset.Charset;
 import java.util.UUID;
 
 
+/** A message of the tray channel, sent as one JSON line. */
 public class SocketData implements Serializable {
     /** ArkPets cross-process-communication operations.
      */
@@ -47,6 +48,7 @@ public class SocketData implements Serializable {
         this.msg        = msg;
     }
 
+    /** Gets the optional message as a string. */
     @JSONField(serialize = false, deserialize = false)
     public String getMsgString() {
         return msg.toString();
@@ -57,21 +59,32 @@ public class SocketData implements Serializable {
         return JSONObject.toJSONString(this);
     }
 
+    /** Parses a message from its JSON line. */
     public static SocketData of(String jsonString) {
         return JSONObject.parseObject(jsonString, SocketData.class);
     }
 
+    /** Creates the login message a pet sends once connected.
+     * @param uuid The id of the pet.
+     * @param name The name shown in the launcher's tray menu.
+     */
     public static SocketData ofLogin(UUID uuid, String name) {
         return new SocketData(uuid, Operation.LOGIN, StringDTO.of(name));
     }
 
+    /** Creates a message without text.
+     * @param uuid The id of the pet.
+     * @param operation The operation.
+     */
     public static SocketData ofOperation(UUID uuid, Operation operation) {
         return new SocketData(uuid, operation, null);
     }
 
 
     private static class StringDTO {
+        /** The encoded text. */
         public byte[] bytes;
+        /** The charset the text was encoded with. */
         public String encoding;
 
         private StringDTO(byte[] bytes, String encoding) {
@@ -84,6 +97,7 @@ public class SocketData implements Serializable {
             return new String(bytes, Charset.forName(encoding));
         }
 
+        /** Encodes a string with the default charset. */
         public static StringDTO of(String string) {
             return new StringDTO(string.getBytes(Charset.defaultCharset()), Charset.defaultCharset().name());
         }

@@ -19,26 +19,37 @@ import java.util.function.Function;
 /** One Model Item is corresponding to one certain local Spine model.
  */
 public class ModelItem implements Serializable {
+    /** The key of the model in the dataset, which is also the name of its directory. */
     @JSONField(serialize = false)
     public String key;
+    /** The directory of the model's files, relative to the working directory. */
     @JSONField(serialize = false)
     public File assetDir;
+    /** The id of the asset, used by old datasets to name the files. */
     @JSONField
     public String assetId;
+    /** The type of the model (e.g. operator or enemy), which tells its storage directory. */
     @JSONField
     public String type;
+    /** The style of the model, e.g. the default look or a skin. */
     @JSONField
     public String style;
+    /** The name of the model in Simplified Chinese. */
     @JSONField
     public String name;
+    /** The English name or code name of the model, e.g. "W". */
     @JSONField
     public String appellation;
+    /** The id of the skin series the model belongs to. */
     @JSONField
     public String skinGroupId;
+    /** The name of the skin series the model belongs to. */
     @JSONField
     public String skinGroupName;
+    /** The tags used to filter the models in the launcher. */
     @JSONField
     public JSONArray sortTags;
+    /** The files of the model, by extension, see {@link ModelAssetAccessor}. */
     @JSONField
     public JSONObject assetList;
     /** @deprecated Legacy field in old version dataset */ @JSONField @Deprecated
@@ -131,8 +142,10 @@ public class ModelItem implements Serializable {
     public boolean isChecked() {
         if (isExisted()) {
             try {
-                ArrayList<String> existed = new ArrayList<>(List.of(Objects.requireNonNull(assetDir.list())));
-                existed.replaceAll(String::toLowerCase);
+                // A hash set of the lower-case file names, so that each lookup takes constant time
+                HashSet<String> existed = new HashSet<>();
+                for (String existing : Objects.requireNonNull(assetDir.list()))
+                    existed.add(existing.toLowerCase());
                 for (String fileName : getAccessor().getAllFiles()) {
                     fileName = fileName.toLowerCase();
                     if (!existed.contains(fileName)) {
@@ -198,6 +211,10 @@ public class ModelItem implements Serializable {
         private final ArrayList<String> list;
         private final HashMap<String, ArrayList<String>> map;
 
+        /** Initializes an accessor from the file map of a model.
+         * An extension can map to one file name or to an array of file names.
+         * @param fileMap The map of extension to file name(s), e.g. {@code {".atlas": "a.atlas", ".png": ["a.png", "a2.png"]}}.
+         */
         public ModelAssetAccessor(JSONObject fileMap) {
             ArrayList<String> list = new ArrayList<>();
             HashMap<String, ArrayList<String>> map = new HashMap<>();
@@ -229,10 +246,15 @@ public class ModelItem implements Serializable {
             this.map = map;
         }
 
+        /** Gets every file name of the model. */
         public String[] getAllFiles() {
             return list.toArray(new String[0]);
         }
 
+        /** Gets the file names of the given extension.
+         * @param fileType The extension, e.g. {@code ".png"}.
+         * @return The file names, or an empty array if there is none.
+         */
         public String[] getAllFilesOf(String fileType) {
             if (map.containsKey(fileType))
                 return map.get(fileType).toArray(new String[0]);
@@ -240,6 +262,10 @@ public class ModelItem implements Serializable {
             return new String[0];
         }
 
+        /** Gets the first file name of the given extension.
+         * @param fileType The extension, e.g. {@code ".skel"}.
+         * @return The file name, or {@code null} if there is none.
+         */
         public String getFirstFileOf(String fileType) {
             String[] all = getAllFilesOf(fileType);
             if (all != null && all.length > 0)
@@ -248,6 +274,7 @@ public class ModelItem implements Serializable {
             return null;
         }
 
+        /** Whether the accessor knows at least one file. */
         public boolean isAvailable() {
             return !map.isEmpty() && !list.isEmpty();
         }
@@ -286,9 +313,15 @@ public class ModelItem implements Serializable {
         @JSONField(defaultValue = "false", serialize = false, deserialize = false)
         public boolean transparent_mode;
 
+        /** Initializes a prefab with the default values. */
         public AssetPrefab() {
         }
 
+        /** Initializes a prefab.
+         * @param x The initial horizontal position, as a fraction of the screen width.
+         * @param y The initial vertical position, as a fraction of the screen height.
+         * @param transparent Whether the transparent mode is enabled.
+         */
         public AssetPrefab(float x, float y, boolean transparent) {
             this.initial_position_x = x;
             this.initial_position_y = y;

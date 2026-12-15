@@ -28,16 +28,28 @@ abstract public class FetchAsDataTask extends FetchTask {
     private final ByteArrayOutputStream response;
     private final int[] forgiveCodes;
 
+    /** @param parent The pane the progress dialog is shown on.
+     * @param style How the task is shown.
+     * @param contentLengthLimit The largest answer accepted, in bytes.
+     * @param forgiveCodes The HTTP error codes whose answer is still read as data.
+     */
     public FetchAsDataTask(StackPane parent, GuiTaskStyle style, long contentLengthLimit, int[] forgiveCodes) {
         super(parent, style, contentLengthLimit);
         this.response = new ByteArrayOutputStream();
         this.forgiveCodes = forgiveCodes;
     }
 
+    /** @param parent The pane the progress dialog is shown on.
+     * @param style How the task is shown.
+     * @param forgiveCodes The HTTP error codes whose answer is still read as data.
+     */
     public FetchAsDataTask(StackPane parent, GuiTaskStyle style, int[] forgiveCodes) {
         this(parent, style, 64L << 20, forgiveCodes); // 64 MB for default
     }
 
+    /** @param parent The pane the progress dialog is shown on.
+     * @param style How the task is shown.
+     */
     public FetchAsDataTask(StackPane parent, GuiTaskStyle style) {
         this(parent, style, new int[0]);
     }

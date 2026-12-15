@@ -14,12 +14,18 @@ import javafx.scene.Node;
 import javafx.scene.layout.StackPane;
 
 
+/** Checks that the files of every model of the dataset exist, and tells the user the result. */
 public class VerifyModelsTask extends GuiTask {
+    /** The dataset to check. */
     protected final ModelsDataset modelsDataset;
     private final Node[] dialogGraphic = new Node[1];
     private final String[] dialogHeader = new String[1];
     private final String[] dialogContent = new String[1];
 
+    /** @param parent The pane the progress dialog is shown on.
+     * @param style How the task is shown.
+     * @param modelsDataset The dataset to check.
+     */
     public VerifyModelsTask(StackPane parent, GuiTaskStyle style, ModelsDataset modelsDataset) {
         super(parent, style);
         this.modelsDataset = modelsDataset;

@@ -15,7 +15,9 @@ import com.sun.jna.ptr.PointerByReference;
 import java.util.ArrayList;
 
 
+/** The window control for Windows, through the User32 API (via JNA). */
 public class User32HWndCtrl extends HWndCtrl {
+    /** The handle of the window. */
     protected final HWND hWnd;
 
     public static final int WS_EX_TOPMOST       = 0x00000008;
@@ -180,6 +182,9 @@ public class User32HWndCtrl extends HWndCtrl {
     // A JNA structure is backed by native memory, so reuse one per thread instead of allocating one per call
     private static final ThreadLocal<WinDef.POINT> cursorPoint = ThreadLocal.withInitial(WinDef.POINT::new);
 
+    /** Gets the cursor position on the screen.
+     * @return The position, or (0, 0) if it could not be read.
+     */
     public static MousePoint getMousePos() {
         WinDef.POINT point = cursorPoint.get();
         boolean result = User32.INSTANCE.GetCursorPos(point);
@@ -211,6 +216,9 @@ public class User32HWndCtrl extends HWndCtrl {
         return new User32HWndCtrl(new HWND(Pointer.createConstant(-1)));
     }
 
+    /** Gets the title of a window (at most 1023 characters).
+     * @return The title, or an empty string.
+     */
     protected static String getWindowText(HWND hWnd) {
         int length = User32.INSTANCE.GetWindowTextLength(hWnd);
         if (length <= 0)
@@ -220,12 +228,14 @@ public class User32HWndCtrl extends HWndCtrl {
         return Native.toString(text);
     }
 
+    /** Gets the bounds of a window. */
     protected static WindowRect getWindowRect(HWND hWnd) {
         WinDef.RECT rect = new WinDef.RECT();
         User32.INSTANCE.GetWindowRect(hWnd, rect);
         return new WindowRect(rect.top, rect.bottom, rect.left, rect.right);
     }
 
+    /** Whether a window is visible, enabled and not empty. */
     protected static boolean isVisible(HWND hWnd) {
         try {
             return isVisible(hWnd, getWindowRect(hWnd));
@@ -234,6 +244,7 @@ public class User32HWndCtrl extends HWndCtrl {
         }
     }
 
+    /** Whether a window is visible, enabled and not empty, with its bounds already known. */
     protected static boolean isVisible(HWND hWnd, WindowRect rect) {
         try {
             if (!User32.INSTANCE.IsWindowVisible(hWnd) || !User32.INSTANCE.IsWindowEnabled(hWnd))
@@ -279,6 +290,7 @@ public class User32HWndCtrl extends HWndCtrl {
             super(ptr);
         }
 
+        /** Creates the COM object. {@link #HrInit()} must be called before use. */
         public static TaskbarList create() {
             Ole32.INSTANCE.CoInitialize(null);
             PointerByReference p = new PointerByReference();
@@ -287,6 +299,7 @@ public class User32HWndCtrl extends HWndCtrl {
             return new TaskbarList(p.getValue());
         }
 
+        /** Creates and initializes the COM object. */
         public static TaskbarList createAndInit() {
             TaskbarList taskbarList = create();
             taskbarList.HrInit();

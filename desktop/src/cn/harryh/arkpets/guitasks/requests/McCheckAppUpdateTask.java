@@ -15,10 +15,15 @@ import static cn.harryh.arkpets.Const.mirrorChyanAID;
 import static cn.harryh.arkpets.Const.mirrorChyanRID;
 
 
+/** Asks MirrorChyan for the latest version of ArkPets, which also checks the CDK. */
 public class McCheckAppUpdateTask extends FetchAsDataTask {
     private final String cdk;
     private final String os;
 
+    /** @param parent The pane the progress dialog is shown on.
+     * @param style How the task is shown.
+     * @param cdk The MirrorChyan CDK.
+     */
     public McCheckAppUpdateTask(StackPane parent, GuiTaskStyle style, String cdk) {
         super(parent, style, new int[]{400, 403});
         this.cdk = cdk;

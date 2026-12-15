@@ -17,11 +17,17 @@ import java.util.regex.Pattern;
  * @since ArkPets 2.3
  */
 public class AnimClip {
+    /** The complete name of the Spine animation, e.g. {@code "Sit_Loop"}. */
     public final String fullName;
+    /** The part of the name that gave the {@link #type}, e.g. {@code "Sit"}. */
     public final String baseName;
+    /** The kind of animation, recognized from the name. */
     public final AnimType type;
+    /** Whether this is the beginning, the loop or the end of a streamed animation, recognized from the name. */
     public final AnimModifier modifier;
+    /** The stage (form) of the character this animation belongs to, recognized from the name. */
     public final AnimStage stage;
+    /** The duration of the animation, in seconds. */
     public final float duration;
 
     /** An animation type represents a series of identical animation.
@@ -51,6 +57,7 @@ public class AnimClip {
             this.offsetY = offsetY;
         }
 
+        /** Creates a matcher of this type's pattern for the given name fragment. */
         public Matcher matcher(String input) {
             return pattern.matcher(input);
         }
@@ -64,8 +71,10 @@ public class AnimClip {
         LOOP("^Loop$"),
         END("^((End)|(Down)|(Disappear))$");
 
+        /** The regex pattern of this modifier, which is case-insensitive. */
         public final Pattern pattern;
 
+        /** Creates a matcher of this modifier's pattern for the given name fragment. */
         public Matcher matcher(String input) {
             return pattern.matcher(input);
         }
@@ -86,8 +95,10 @@ public class AnimClip {
             ZERO_NUMBER("^0\\d$"),
             ALPHABET("^[A-Z]$");
 
+            /** The regex pattern of this stage naming style, which is case-insensitive. */
             public final Pattern pattern;
 
+            /** Creates a matcher of this naming style's pattern for the given name fragment. */
             public Matcher matcher(String input) {
                 return pattern.matcher(input);
             }
@@ -97,10 +108,17 @@ public class AnimClip {
             }
         }
 
+        /** Initializes a stage with the given id.
+         * @param id The stage id; {@code -1} means an unrecognized stage.
+         */
         public AnimStage(int id) {
             this.id = id;
         }
 
+        /** Initializes a stage from its name fragment, such as {@code "C2"}, {@code "02"} or {@code "B"}.
+         * An unrecognized name gives the id {@code -1}.
+         * @param name The name fragment.
+         */
         public AnimStage(String name) {
             this(0);
             try {
@@ -121,10 +139,14 @@ public class AnimClip {
             }
         }
 
+        /** Gets the stage id. Stages are numbered from 0 once sorted; {@code -1} means an unrecognized stage. */
         public int id() {
             return id;
         }
 
+        /** Changes the stage id, used to renumber the stages once they are sorted. Values below -1 become -1.
+         * @param id The new id.
+         */
         public void updateId(int id) {
             this.id = Math.max(-1, id);
         }

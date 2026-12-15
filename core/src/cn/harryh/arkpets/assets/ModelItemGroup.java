@@ -29,12 +29,22 @@ import java.util.function.Predicate;
  * @since ArkPets 2.4
  */
 public class ModelItemGroup implements Collection<ModelItem> {
+    /** The Model Items, in order. */
     protected final ArrayList<ModelItem> modelItemList;
+    // The same Model Items as a hash set, so that contains() and add() take constant time instead of scanning the
+    // list. With about a thousand models, the keyword search (which checks contains() for every model in every
+    // rule) went from about a million comparisons per keystroke to a few thousand.
+    private final HashSet<ModelItem> modelItemSet;
 
+    /** Initializes a group with a copy of the given Model Items.
+     * @param modelItemList The Model Items.
+     */
     public ModelItemGroup(Collection<ModelItem> modelItemList) {
         this.modelItemList = new ArrayList<>(modelItemList);
+        this.modelItemSet = new HashSet<>(modelItemList);
     }
 
+    /** Initializes an empty group. */
     public ModelItemGroup() {
         this(new ArrayList<>());
     }
@@ -204,6 +214,7 @@ public class ModelItemGroup implements Collection<ModelItem> {
         modelItemList.sort(Comparator.comparing(model -> model.assetDir, Comparator.naturalOrder()));
     }
 
+    /** Concatenates three arrays into a new one. */
     protected static String[] concatArrays(String[] array1, String[] array2, String[] array3) {
         String[] result = new String[array1.length + array2.length + array3.length];
         System.arraycopy(array1, 0, result, 0, array1.length);
@@ -212,11 +223,13 @@ public class ModelItemGroup implements Collection<ModelItem> {
         return result;
     }
 
+    /** Removes the duplicates of an array, keeping the first occurrence of each value. */
     protected static String[] deduplicateArray(String[] array) {
         return Arrays.stream(array).distinct().toArray(String[]::new);
     }
 
 
+    /** The flags of {@link #filter(PropertyExtractor, Set, int)}, which can be combined with {@code |}. */
     public static class FilterMode {
         public static final int MATCH_ANY     = 0b1;
         public static final int MATCH_REVERSE = 0b10;
@@ -225,12 +238,34 @@ public class ModelItemGroup implements Collection<ModelItem> {
 
     @Override
     public Iterator<ModelItem> iterator() {
-        return modelItemList.iterator();
+        // Wraps the list iterator so that a removal through it (e.g. by removeIf) also updates the hash set.
+        Iterator<ModelItem> inner = modelItemList.iterator();
+        return new Iterator<>() {
+            private ModelItem last;
+
+            @Override
+            public boolean hasNext() {
+                return inner.hasNext();
+            }
+
+            @Override
+            public ModelItem next() {
+                last = inner.next();
+                return last;
+            }
+
+            @Override
+            public void remove() {
+                inner.remove();
+                modelItemSet.remove(last);
+            }
+        };
     }
 
     @Override
     public boolean add(ModelItem modelItem) {
-        return !modelItemList.contains(modelItem) && modelItemList.add(modelItem);
+        // A group never holds the same model twice
+        return modelItemSet.add(modelItem) && modelItemList.add(modelItem);
     }
 
     @Override
@@ -242,32 +277,45 @@ public class ModelItemGroup implements Collection<ModelItem> {
 
     @Override
     public boolean contains(Object o) {
-        return modelItemList.contains(o);
+        return modelItemSet.contains(o);
     }
 
     @Override
     public boolean containsAll(Collection<?> c) {
-        return modelItemList.containsAll(c);
+        return modelItemSet.containsAll(c);
     }
 
     @Override
     public boolean remove(Object o) {
+        modelItemSet.remove(o);
         return modelItemList.remove(o);
     }
 
     @Override
     public boolean removeAll(Collection<?> c) {
-        return modelItemList.removeAll(c);
+        boolean changed = modelItemList.removeAll(c);
+        if (changed)
+            rebuildSet();
+        return changed;
     }
 
     @Override
     public boolean retainAll(Collection<?> c) {
-        return modelItemList.retainAll(c);
+        boolean changed = modelItemList.retainAll(c);
+        if (changed)
+            rebuildSet();
+        return changed;
     }
 
     @Override
     public void clear() {
         modelItemList.clear();
+        modelItemSet.clear();
+    }
+
+    private void rebuildSet() {
+        modelItemSet.clear();
+        modelItemSet.addAll(modelItemList);
     }
 
     @Override

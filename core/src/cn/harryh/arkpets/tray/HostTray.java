@@ -18,7 +18,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
 
+/** The tray icon of the launcher. Its menu holds a submenu for each connected pet (see {@link MemberTrayProxy}). */
 public class HostTray {
+    /** The tray icon. */
     protected TrayIcon trayIcon;
     protected volatile boolean initialized = false;
     protected Map<UUID, MemberTray> arkPetTrays = new ConcurrentHashMap<>();
@@ -30,7 +32,7 @@ public class HostTray {
     private Runnable onShowStage;
     private Runnable onCloseStage;
 
-    private static HostTray instance;
+    private static volatile HostTray instance;
 
     static {
         // Avoid AWT Thread problem.
@@ -48,6 +50,9 @@ public class HostTray {
         });
     }
 
+    /** Gets the single instance of the tray, creating it on the Swing thread on first use.
+     * @return The instance, or {@code null} if it could not be created.
+     */
     public static HostTray getInstance() {
         if (instance == null)
             try {
@@ -118,6 +123,7 @@ public class HostTray {
         }
     }
 
+    /** Adds the icon to the system tray. Does nothing if it is already there. */
     public void applyTrayIcon() {
         if (initialized)
             return;
@@ -136,6 +142,10 @@ public class HostTray {
         }
     }
 
+    /** Shows the menu above the given point.
+     * @param x The X position of the cursor on the screen, in physical pixels.
+     * @param y The Y position of the cursor on the screen, in physical pixels.
+     */
     public void showDialog(int x, int y) {
         if (!initialized)
             return;
@@ -151,6 +161,7 @@ public class HostTray {
         popMenu.show(popWindow, 0, 0);
     }
 
+    /** Shows the launcher window. */
     public void showStage() {
         if (!initialized)
             return;
@@ -159,36 +170,49 @@ public class HostTray {
             onShowStage.run();
     }
 
+    /** Sets what to do when the user asks to show the launcher window. */
     public void setOnShowStage(Runnable handler) {
         onShowStage = handler;
     }
 
+    /** Sets what to do when the user asks to quit from the tray. */
     public void setOnCloseStage(Runnable handler) {
         onCloseStage = handler;
     }
 
+    /** Gets the tray of a connected pet.
+     * @return The tray, or {@code null} if the pet is not connected.
+     */
     public MemberTray getMemberTray(UUID uuid) {
         return arkPetTrays.get(uuid);
     }
 
+    /** Runs an action on the tray of every connected pet. */
     public void forEachMemberTray(Consumer<MemberTray> action) {
         arkPetTrays.values().forEach(action);
     }
 
+    /** Adds the submenu of a pet to the menu. */
     public void addMemberTray(JMenu menu) {
         SwingUtilities.invokeLater(()->playerMenu.add(menu));
     }
 
+    /** Removes the submenu of a pet from the menu. */
     public void removeMemberTray(JMenu menu) {
         SwingUtilities.invokeLater(()->playerMenu.remove(menu));
     }
 
+    /** Registers the tray of a connected pet. */
     public void addMemberTray(UUID uuid, MemberTray tray) {
         arkPetTrays.put(uuid, tray);
     }
 
+    /** Unregisters the tray of a pet and removes its submenu. */
     public void removeMemberTray(UUID uuid) {
-        getMemberTray(uuid).remove();
-        arkPetTrays.remove(uuid);
+        // A pet may log out twice (e.g. its menu exit and its window closing), so a missing tray is ignored
+        // instead of throwing a NullPointerException on the socket thread.
+        MemberTray tray = arkPetTrays.remove(uuid);
+        if (tray != null)
+            tray.remove();
     }
 }

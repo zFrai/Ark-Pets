@@ -11,15 +11,34 @@ import cn.harryh.arkpets.animations.StochasticMatrix.StochasticState;
 import java.util.*;
 
 
+/** The behavior used by every character: picks its animations by type (idle, sit, sleep, move, special...)
+ * and switches between them with one {@link StochasticMatrix} per stage of the character.
+ */
 public class GeneralBehavior extends Behavior {
+    /** The config, which tells which kinds of animation are allowed. */
     protected ArkConfig config;
+    /** The current stage. */
     protected AnimStage stageCur;
+    /** The animations of the current stage. */
     protected AnimClipGroup stageAnimList;
+    /** Iterates the stages in order, restarted after the last one. */
     protected Iterator<AnimStage> stageItr;
+    /** The stages that have an idle animation, sorted by id. */
     protected final ArrayList<AnimStage> stageList;
+    /** The animations of each stage. */
     protected final HashMap<AnimStage, AnimClipGroup> stageAnimMap;
+    /** The transition matrix of each stage. */
     protected final HashMap<AnimStage, StochasticMatrix> stageAnimWeightMap;
+    // Animations of the current stage, refreshed by nextStage()
+    private AnimData cachedDefaultAnim;
+    private AnimData cachedMoveAnim;
+    private AnimData cachedClickEndAnim;
 
+    /** Initializes the behavior of a character and enters its first stage.
+     * @param config The config, which tells which kinds of animation are allowed.
+     * @param animList Every animation of the character.
+     * @throws NoSuchElementException If no stage of the character has an idle animation.
+     */
     public GeneralBehavior(ArkConfig config, AnimClipGroup animList) {
         super();
 
@@ -79,6 +98,7 @@ public class GeneralBehavior extends Behavior {
         return mat;
     }
 
+    /** Switches to the next stage (back to the first one after the last), and resets the automatic animation. */
     public void nextStage() {
         if (!stageItr.hasNext())
             stageItr = stageList.iterator();
@@ -87,34 +107,47 @@ public class GeneralBehavior extends Behavior {
         currentMatrix = stageAnimWeightMap.get(stageCur);
         currentState = StochasticState.IDLE;
         actionAutoGetter.removeCachedValue();
+        // The animations of a stage never change, so they are looked up once per stage instead of on every call.
+        // defaultAnim() in particular is called on every frame while the character is falling.
+        cachedDefaultAnim = stageAnimList.getLoopAnimData(AnimType.IDLE);
+        cachedMoveAnim = stageAnimList.getLoopAnimData(AnimType.MOVE);
+        cachedClickEndAnim = buildClickEndAnim();
     }
 
+    /** Gets the stages that have at least an idle animation, i.e. the stages the character can switch to. */
     public Set<AnimStage> getStages() {
         return stageAnimMap.keySet();
     }
 
+    /** Gets the stage the character is currently in. */
     public AnimStage getCurrentStage() {
         return stageCur;
     }
 
     @Override
     public AnimData defaultAnim() {
-        return stageAnimList.getLoopAnimData(AnimType.IDLE);
+        return cachedDefaultAnim;
     }
 
     @Override
     public AnimData walkAnim(int mobility) {
-        AnimData anim = stageAnimList.getLoopAnimData(AnimType.MOVE);
-        return anim == null ? null : anim.derive(mobility);
+        return cachedMoveAnim == null ? null : cachedMoveAnim.derive(mobility);
     }
 
     @Override
     public AnimData clickEnd() {
+        return cachedClickEndAnim;
+    }
+
+    /** Builds the animation played on click: the interact (or else attack) animation, played once and
+     * not interruptible, then back to the default animation.
+     */
+    private AnimData buildClickEndAnim() {
         AnimData a1 = stageAnimList.getStreamedAnimData(AnimType.ATTACK);
         AnimData a2 = stageAnimList.getStreamedAnimData(AnimType.INTERACT);
         AnimData a3 = a2 == null ? a1 : a2;
-        if (a3 == null) return defaultAnim();
-        return new AnimData(a3.animClip(), a3.animNext(), false, true, a3.mobility()).join(defaultAnim());
+        if (a3 == null) return cachedDefaultAnim;
+        return new AnimData(a3.animClip(), a3.animNext(), false, true, a3.mobility()).join(cachedDefaultAnim);
     }
 
     @Override

@@ -21,20 +21,28 @@ import static cn.harryh.arkpets.Const.PathConfig.urlOfficialApi;
 import static cn.harryh.arkpets.Const.appVersion;
 
 
+/** Asks the ArkPets API for the latest version, and sets the download sources of the installer. */
 public class CheckAppUpdateTask extends FetchAsDataTask {
     private final String sourceStr;
 
+    /** @param parent The pane the progress dialog is shown on.
+     * @param style How the task is shown.
+     * @param sourceStr Why the check was made (e.g. manual or auto), sent to the API.
+     */
     public CheckAppUpdateTask(StackPane parent, GuiTaskStyle style, String sourceStr) {
         super(parent, style);
         this.sourceStr = sourceStr;
     }
 
+    /** Called when a newer stable version exists. */
     protected void onHasNewStableVersion(Version stableVersion) {
     }
 
+    /** Called when this version is the latest. */
     protected void onUpToDated(Version stableVersion) {
     }
 
+    /** Called when the API answered an error. */
     protected void onAPIFailed() {
     }
 
@@ -56,7 +64,8 @@ public class CheckAppUpdateTask extends FetchAsDataTask {
     protected void onReceivedData(JSONObject json) {
         try {
             AppQueryVersion value = json.toJavaObject(AppQueryVersion.class);
-            if (value.code == 0) {
+            // Compared as an Integer, so that an answer without a code counts as an API failure instead of a crash
+            if (Integer.valueOf(0).equals(value.code)) {
                 // On API succeeded:
                 Version stableVersion = Objects.requireNonNull(value.getStableVersion());
                 Logger.info("Checker", "Application version check finished, newest: " + stableVersion);
@@ -82,6 +91,7 @@ public class CheckAppUpdateTask extends FetchAsDataTask {
         }
     }
 
+    /** Sets the download sources of the installer of the given version. */
     protected static void setAppBackupSource(Version version) {
         // Set update source according to the given version
         // Should be replaced with actual OS detection logic in higher version of ArkPets

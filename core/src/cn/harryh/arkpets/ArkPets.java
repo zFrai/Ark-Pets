@@ -20,6 +20,7 @@ import cn.harryh.arkpets.utils.*;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Graphics;
+import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Window;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
@@ -30,6 +31,7 @@ import java.nio.IntBuffer;
 import java.util.Arrays;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Pattern;
 
 import static cn.harryh.arkpets.Const.PathConfig.tempDirPath;
@@ -37,14 +39,29 @@ import static cn.harryh.arkpets.Const.changeDirectionXThreshold;
 import static cn.harryh.arkpets.Const.coreTitleManager;
 
 
+/** One pet: the libGDX listener of a pet window. It renders the character, runs its behavior and physics, moves its
+ * window and handles the mouse. Several pets can run in one process, one window each (see {@link PetHost}).
+ */
 public class ArkPets extends InputApplicationAdaptor {
     /* RENDER PROCESS */
     public Plane plane;
+    /** The character. */
     public ArkChar cha;
+    /** The config, read once when the pet opens. */
     public ArkConfig config;
+    /** The tray menu of the pet. */
     public MemberTrayImpl tray;
+    /** The behavior that chooses the animations. */
     public GeneralBehavior behavior;
     public TransitionVector2 windowPosition; // Window Position Easing
+
+    // [Single-process] Every pet now has its own window inside one shared libGDX application. This is the
+    // window of this pet: tasks for this pet are posted to it, and closing it closes only this pet.
+    private Lwjgl3Window window;
+    // [Single-process] Set once this pet starts closing, so that no frame or input touches freed resources.
+    private volatile boolean closing = false;
+    // [Single-process] The GPU info is the same for every pet of the process, so it is only reported once.
+    private static final AtomicBoolean systemInfoWritten = new AtomicBoolean(false);
 
     private HWndCtrl hWndMine;
     private List<? extends HWndCtrl> hWndList;
@@ -76,6 +93,11 @@ public class ArkPets extends InputApplicationAdaptor {
     private int lastWindowLeft = Integer.MIN_VALUE;
     private int lastWindowRight = Integer.MIN_VALUE;
 
+    /** Initializes a pet. Nothing is loaded until libGDX calls {@link #create()}.
+     * @param title The title of the window, which must be unique (see {@link HWndCtrl.NumberedTitleManager}).
+     * @param appConfig The config.
+     * @param performanceSampler The sampler of the render performance, or {@code null} to not sample.
+     */
     public ArkPets(String title, ArkConfig appConfig, CorePerformanceSampler performanceSampler) {
         APP_TITLE = title;
         this.performanceSampler = performanceSampler;
@@ -99,12 +121,15 @@ public class ArkPets extends InputApplicationAdaptor {
         // When the APP was created
         // 1.App setup
         Logger.info("App", "Create with title \"" + APP_TITLE + "\"");
+        // [Single-process] During create() libGDX points Gdx.graphics at the window being created, so this is ours.
+        window = ((Lwjgl3Graphics) Gdx.graphics).getWindow();
         Gdx.input.setInputProcessor(this);
         Gdx.graphics.setForegroundFPS(config.display_fps);
         registerDebugger();
 
         // Report System info early
-        writeSystemInfo();
+        if (systemInfoWritten.compareAndSet(false, true))
+            writeSystemInfo();
 
         // 2.Character setup
         Logger.info("App", "Using model asset \"" + config.character_asset + "\"");
@@ -154,6 +179,8 @@ public class ArkPets extends InputApplicationAdaptor {
 
     @Override
     public void render() {
+        if (closing)
+            return; // [Single-process] The resources may be freed already, while the window waits to be destroyed
         if (performanceSampler != null)
             performanceSampler.beginFrame();
 
@@ -236,6 +263,88 @@ public class ArkPets extends InputApplicationAdaptor {
     @Override
     public void dispose() {
         Logger.info("App", "Dispose");
+        // [Single-process] The process keeps running after this pet, so its tray menu and its connection to
+        // the launcher must be cleaned up here. Before, the end of the process did it.
+        closing = true;
+        if (tray != null)
+            tray.remove();
+    }
+
+    /* SINGLE-PROCESS LIFECYCLE */
+
+    /** Runs a task on this pet's own window, at the start of its next frame.
+     * <p>
+     * [Single-process] Replaces {@code Gdx.app.postRunnable}. With several windows, an app-wide task may run while
+     * the GL context of another pet is current, so a task that touches this pet's GPU resources must go through
+     * its own window. An error in the task closes only this pet instead of the whole process.
+     * @param task The task to run.
+     */
+    public void postRunnable(Runnable task) {
+        if (window == null || closing)
+            return;
+        window.postRunnable(() -> {
+            if (closing)
+                return;
+            try {
+                task.run();
+            } catch (Throwable t) {
+                closeAfterFailure(t);
+            }
+        });
+    }
+
+    /** Closes this pet only, leaving the other pets of the process running.
+     * <p>
+     * [Single-process] Replaces {@code Gdx.app.exit()}, which would now close every pet. The resources are freed
+     * from a task on this pet's window because that is when its GL context is current.
+     */
+    public void closePet() {
+        if (window == null || closing)
+            return;
+        window.postRunnable(() -> {
+            if (closing)
+                return;
+            closing = true;
+            Logger.info("App", "Closing the pet \"" + APP_TITLE + "\"");
+            releaseResources();
+            window.closeWindow();
+        });
+    }
+
+    /** Closes this pet after an unexpected error, without affecting the other pets.
+     * Must be called from the render thread, with this pet's window being the current one.
+     * <p>
+     * [Single-process] Before, an error ended the pet's own process. Now it would end the process of every pet,
+     * so the error is logged and only this pet is closed.
+     * @param error The error that occurred.
+     */
+    public void closeAfterFailure(Throwable error) {
+        Logger.error("App", "The pet \"" + APP_TITLE + "\" crashed and will be closed, details see below.", error);
+        if (closing)
+            return;
+        closing = true;
+        if (tray != null) {
+            // Tell the launcher's tray that this pet is gone, as if the user had chosen "exit".
+            tray.sendOperation(cn.harryh.arkpets.concurrent.SocketData.Operation.LOGOUT);
+            tray.remove();
+        }
+        releaseResources();
+        Lwjgl3Window target = window != null ? window : ((Lwjgl3Graphics) Gdx.graphics).getWindow();
+        target.closeWindow();
+    }
+
+    /** Whether this pet is closing or closed. */
+    public boolean isClosing() {
+        return closing;
+    }
+
+    private void releaseResources() {
+        try {
+            if (cha != null)
+                cha.dispose();
+        } catch (Throwable t) {
+            Logger.warn("App", "Failed to release the GPU resources of the pet: " + t);
+        }
     }
 
     /* INTERFACES */
@@ -243,6 +352,7 @@ public class ArkPets extends InputApplicationAdaptor {
         return behavior != null && behavior.getStages().size() > 1;
     }
 
+    /** Changes to the next stage of the model (e.g. another form), if it has more than one. */
     public void changeStage() {
         if (canChangeStage()) {
             behavior.nextStage();
@@ -253,6 +363,7 @@ public class ArkPets extends InputApplicationAdaptor {
         }
     }
 
+    /** Enables or disables the transparent mode, where the pet is dimmed and the mouse passes through it. */
     public void setTransparentMode(boolean enable) {
         isAlwaysTransparent = enable;
         cha.setAlpha(enable ? config.opacity_dim : config.opacity_normal);
@@ -278,6 +389,7 @@ public class ArkPets extends InputApplicationAdaptor {
     /* INPUT PROCESS */
     @Override
     protected void onMouseDown() {
+        if (closing) return; // [Single-process] Ignore input while this pet is closing
         if (!isMouseAtSolidPixel()) {
             // Transfer mouse event
             RelativeWindowPosition rwp = getUnderlyingRWP();
@@ -302,6 +414,7 @@ public class ArkPets extends InputApplicationAdaptor {
 
     @Override
     protected void onMouseDrag() {
+        if (closing) return; // [Single-process] Ignore input while this pet is closing
         if (getMouseButton() != Input.Buttons.RIGHT) {
             // Update window position
             int x = (int) (windowPosition.now().x + getMouseDeltaX());
@@ -315,6 +428,7 @@ public class ArkPets extends InputApplicationAdaptor {
 
     @Override
     protected void onMouseUp() {
+        if (closing) return; // [Single-process] Ignore input while this pet is closing
         if (isMouseDragging()) {
             if (Math.abs(getLastDragDeltaX()) >= changeDirectionXThreshold && config.behavior_direction_switching >= 1)
                 changeMobilitySign((int) Math.signum(getLastDragDeltaX()));
@@ -337,6 +451,7 @@ public class ArkPets extends InputApplicationAdaptor {
 
     @Override
     protected void onMouseMoved() {
+        if (closing) return; // [Single-process] Ignore input while this pet is closing
         if (!isMouseAtSolidPixel()) {
             // Transfer mouse event
             RelativeWindowPosition rwp = getUnderlyingRWP();
@@ -350,6 +465,7 @@ public class ArkPets extends InputApplicationAdaptor {
 
     @Override
     protected void onKeyDown(int keycode) {
+        if (closing) return; // [Single-process] Ignore input while this pet is closing
         if (tray.keepAnim != null) { // Switch animation in action mode
             AnimData data;
             if (isUpPressed()) {

@@ -25,6 +25,7 @@ import java.security.GeneralSecurityException;
 import java.util.regex.Pattern;
 
 
+/** The dialog that downloads the models library, from the official sources or from MirrorChyan with a CDK. */
 public final class DownloadDialog implements DialogController<ArkHomeFX> {
     @FXML
     private AnchorPane dialog;
@@ -100,6 +101,7 @@ public final class DownloadDialog implements DialogController<ArkHomeFX> {
         }
     }
 
+    /** Gets whether MirrorChyan is chosen as the source. */
     public BooleanProperty getIsMcProperty() {
         return isMc;
     }

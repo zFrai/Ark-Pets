@@ -23,6 +23,7 @@ public final class Cached<T> {
 
     private final Object lock;
 
+    /** Initializes an empty cache with no producer. */
     public Cached() {
         cachedValue = null;
         cacheNanoTime = 0L;

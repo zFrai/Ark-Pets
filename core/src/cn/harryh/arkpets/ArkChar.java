@@ -37,18 +37,25 @@ import static cn.harryh.arkpets.Const.*;
 import static java.io.File.separator;
 
 
+/** The character of a pet: its Spine skeleton, animations and rendering, and the camera that fits the window to it. */
 public class ArkChar {
+    /** The camera whose size is the size of the window. */
     protected final DynamicOrthographicCamara camera;
+    /** The position of the skeleton in the window (x, y) and its horizontal scale (z, negative when it faces left). */
     protected final TransitionVector3 position;
 
     private final SpineRenderPass spineRenderPass;
     private final PostProcessRenderPass postProcessRenderPass;
     private final TransitionFloat offsetY;
     private final Skeleton skeleton;
+    // [Single-process] Kept so that its textures can be freed when the pet closes, see dispose()
+    private com.badlogic.gdx.graphics.g2d.TextureAtlas atlas;
 
     private final AnimComposer composer;
     private final AnimationState animationState;
+    /** Every animation of the model. */
     protected final AnimClipGroup animList;
+    /** The camera insert of each stage, computed once when loading so that the window fits every animation of the stage. */
     protected final HashMap<AnimStage, Insert> stageInsertMap;
     private final ByteBuffer pixelBuffer = BufferUtils.newByteBuffer(4);
 
@@ -87,7 +94,8 @@ public class ArkChar {
                     skeletonLoader = skeletonLoader.fixed();
                     Logger.warn("Character", "Skeleton fixed");
                 }
-                skeletonData = skeletonLoader.loadSkeletonDataWith(atlasFile, scale * skelBaseScale, config.render_enable_mipmap);
+                atlas = SkeletonLoader.loadAtlas(atlasFile, config.render_enable_mipmap);
+                skeletonData = skeletonLoader.loadSkeletonDataWith(atlas, scale * skelBaseScale);
                 Logger.info("Character", "Skeleton loaded with Spine version " + skeletonLoader.version);
             } catch (Exception e) {
                 Logger.error("Character", "Failed to load skeleton, details see below.", e);
@@ -133,6 +141,20 @@ public class ArkChar {
         camera.setInsertMaxed();
         // 8.Animation mixing
         animList.applyCompleteAnimMix(asd, config.render_animation_mixture);
+    }
+
+    /** Releases every GPU resource of this character (atlas textures, frame buffer, batches and shaders).
+     * [Single-process] Before, the OS freed them when the pet process ended. Now the process keeps running
+     * after a pet closes, so they must be freed explicitly, with this pet's window context current.
+     */
+    public void dispose() {
+        spineRenderPass.dispose();
+        postProcessRenderPass.dispose();
+        camera.dispose();
+        if (atlas != null) {
+            atlas.dispose();
+            atlas = null;
+        }
     }
 
     /** Sets the canvas with the specified background color.

@@ -9,7 +9,6 @@ import cn.harryh.arkpets.concurrent.SocketClient;
 import cn.harryh.arkpets.concurrent.SocketData;
 import cn.harryh.arkpets.concurrent.SocketSession;
 import cn.harryh.arkpets.utils.Logger;
-import com.badlogic.gdx.Gdx;
 
 import javax.swing.*;
 import java.awt.*;
@@ -23,16 +22,20 @@ import static cn.harryh.arkpets.Const.durationNormal;
 import static cn.harryh.arkpets.Const.iconFilePng;
 
 
+/** The tray of a pet, on the pet side. It shows its own tray icon while the launcher is not reachable, and
+ * forwards its state to the launcher once connected.
+ */
 public class MemberTrayImpl extends MemberTray {
     private final ArkPets arkPets;
     private final SocketClient client;
     private JDialog popWindow;
     private JPopupMenu popMenu;
     private TrayIcon icon;
+    /** The animation kept in manual mode, or {@code null} if the manual mode is off. */
     public volatile AnimData keepAnim;
 
     /** Initializes a per-character tray icon instance for an ArkPets. <br/>
-     * Must be used after Gdx.app was initialized.
+     * Must be used after Gdx.app was initialized. Must be created from the pet's own create().
      * @param boundArkPets The ArkPets instance that bound to the tray icon.
      * @param client The socket client that bound to the tray icon.
      */
@@ -94,14 +97,16 @@ public class MemberTrayImpl extends MemberTray {
     @Override
     public void onExit() {
         Logger.info("MemberTray", "Request to exit");
-        Gdx.app.postRunnable(() -> arkPets.cha.setAlpha(0f));
+        // [Single-process] Tasks go to this pet's own window (arkPets.postRunnable), not to the whole app.
+        arkPets.postRunnable(() -> arkPets.cha.setAlpha(0f));
         runOnEdt(this::remove);
 
         Timer exitTimer = new Timer("MemberTray-Exit", true);
         exitTimer.schedule(new TimerTask() {
             @Override
             public void run() {
-                Gdx.app.postRunnable(Gdx.app::exit);
+                // [Single-process] Close only this pet. Gdx.app.exit() would close every pet of the process.
+                arkPets.closePet();
                 exitTimer.cancel();
             }
         }, (int) durationNormal.toMillis());
@@ -110,7 +115,7 @@ public class MemberTrayImpl extends MemberTray {
     @Override
     public void onChangeStage() {
         Logger.info("MemberTray", "Request to change stage");
-        Gdx.app.postRunnable(arkPets::changeStage);
+        arkPets.postRunnable(arkPets::changeStage);
         runOnEdt(() -> {
             if (keepAnim != null) {
                 keepAnim = null;
@@ -123,7 +128,7 @@ public class MemberTrayImpl extends MemberTray {
     @Override
     public void onTransparentDis() {
         Logger.info("MemberTray", "Transparent disabled");
-        Gdx.app.postRunnable(() -> arkPets.setTransparentMode(false));
+        arkPets.postRunnable(() -> arkPets.setTransparentMode(false));
         runOnEdt(() -> {
             popMenu.remove(optTransparentDis);
             popMenu.add(optTransparentEn, 2);
@@ -133,7 +138,7 @@ public class MemberTrayImpl extends MemberTray {
     @Override
     public void onTransparentEn() {
         Logger.info("MemberTray", "Transparent enabled");
-        Gdx.app.postRunnable(() -> arkPets.setTransparentMode(true));
+        arkPets.postRunnable(() -> arkPets.setTransparentMode(true));
         runOnEdt(() -> {
             popMenu.remove(optTransparentEn);
             popMenu.add(optTransparentDis, 2);
@@ -171,9 +176,16 @@ public class MemberTrayImpl extends MemberTray {
             popMenu.removeAll();
             popWindow.dispose();
             client.disconnect();
+            // [Single-process] The isolated tray icon used to vanish when the pet process ended. Now the
+            // process may keep running other pets, so the icon of this pet must be removed explicitly.
+            if (icon != null) {
+                SystemTray.getSystemTray().remove(icon);
+                icon = null;
+            }
         });
     }
 
+    /** Called once the launcher is reached: removes the own tray icon and sends the menu state to the launcher. */
     public void onConnected() {
         Logger.info("MemberTray", "Integrated tray service connected");
         boolean[] menuState = new boolean[2]; // [0] action mode enabled, [1] transparent mode enabled
@@ -197,6 +209,7 @@ public class MemberTrayImpl extends MemberTray {
             sendOperation(SocketData.Operation.TRANSPARENT_MODE);
     }
 
+    /** Called when the launcher is lost: shows the own tray icon again. */
     public void onDisconnected() {
         runOnEdt(() -> {
             // When connection was broken:

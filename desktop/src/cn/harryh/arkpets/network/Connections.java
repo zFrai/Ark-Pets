@@ -17,13 +17,18 @@ import static cn.harryh.arkpets.Const.httpBufferSizeDefault;
 import static cn.harryh.arkpets.Const.httpTimeoutDefault;
 
 
+/** Helpers to open HTTPS connections and to measure the download speed. */
 public class Connections {
     private static volatile boolean trustAllUnsafe = false;
 
+    /** Makes the next connections trust any certificate and host name. Unsafe: only for networks whose HTTPS is
+     * intercepted (e.g. by an antivirus) and that the user chose to trust.
+     */
     public static void enableTrustAllUnsafe() {
         trustAllUnsafe = true;
     }
 
+    /** Whether {@link #enableTrustAllUnsafe()} was called. */
     public static boolean isTrustAllUnsafe() {
         return trustAllUnsafe;
     }
@@ -160,16 +165,27 @@ public class Connections {
     }
 
 
+    /** Records the bytes received by a download, to show its speed and size. */
     public static class Recorder {
+        /** A time is recorded every time this many bytes are received. */
         protected final int bufferSize;
+        /** A ring buffer of the times at which each block of bytes was received. */
         protected final long[] bufferNanoTimes;
+        /** The speed as text, cached so that the label is not reformatted on every block. */
         protected final Cached<String> cachedBps;
+        /** The total size as text, cached so that the label is not reformatted on every block. */
         protected final Cached<String> cachedTb;
         protected int bufferNanoTimesPtr = 0;
         protected int pending = 0;
-        protected int total = 0;
+        // A long, since an int overflows after 2 GiB, which a large download can reach
+        protected long total = 0;
 
 
+        /** @param bufferSize The size of a block of bytes.
+         * @param maxRecords How many block times are kept to compute the speed.
+         * @param bpsCacheAge How long the speed text is cached, in seconds.
+         * @param tbCacheAge How long the total size text is cached, in seconds.
+         */
         public Recorder(int bufferSize, int maxRecords, double bpsCacheAge, double tbCacheAge) {
             if (bufferSize <= 0 || maxRecords <= 0)
                 throw new IllegalArgumentException("bufferSize and maxRecords should be positive.");
@@ -185,10 +201,14 @@ public class Connections {
             cachedTb.setCacheAge(tbCacheAge);
         }
 
+        /** Initializes a recorder with the default sizes. */
         public Recorder() {
             this(httpBufferSizeDefault, 1024, 0.5, 0.1);
         }
 
+        /** Records that some bytes were received.
+         * @param size The number of bytes.
+         */
         public void receive(int size) throws IOException {
             total += size;
             pending += size;
@@ -199,6 +219,7 @@ public class Connections {
             }
         }
 
+        /** Gets the speed over the recorded blocks, in bytes per second. */
         public long getBytesPerSecond() {
             int actualLength = bufferNanoTimes.length;
             while (actualLength > 0 && bufferNanoTimes[actualLength - 1] == 0)
@@ -214,37 +235,47 @@ public class Connections {
             return (actualLength - 1) * bufferSize * 1_000_000_000L / (maxTime - minTime);
         }
 
+        /** Gets the number of bytes received. */
         public long getTotalBytes() {
             return total;
         }
 
+        /** Gets the speed as text, e.g. "1.2 MB". */
         public String getBytesPerSecondString() {
             return cachedBps.getValue();
         }
 
+        /** Gets the number of bytes received as text, e.g. "12.3 MB". */
         public String getTotalBytesString() {
             return cachedTb.getValue();
         }
     }
 
 
+    /** Thrown when a server answers with an HTTP error code. */
     public static class HttpStatusCodeException extends IOException {
         private final int code;
         private final String message;
 
+        /** @param code The HTTP status code.
+         * @param message The HTTP status message.
+         */
         public HttpStatusCodeException(int code, String message) {
             this.code = code;
             this.message = message == null ? "" : message;
         }
 
+        /** Reads the status of a connection. */
         public HttpStatusCodeException(HttpURLConnection connection) throws IOException {
             this(connection.getResponseCode(), connection.getResponseMessage());
         }
 
+        /** Gets the HTTP status code. */
         public int getCode() {
             return code;
         }
 
+        /** Gets the HTTP status message. */
         public String getMessage() {
             return message;
         }

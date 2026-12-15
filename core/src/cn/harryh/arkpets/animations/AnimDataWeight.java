@@ -12,6 +12,7 @@ import java.util.Objects;
  * @see AnimData
  */
 public record AnimDataWeight(AnimData anim, int weight) {
+    /** Gets the duration of the animation, in seconds. */
     public float duration() {
         return anim.animClip().duration;
     }

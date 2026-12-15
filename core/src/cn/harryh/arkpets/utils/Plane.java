@@ -11,9 +11,15 @@ import java.util.ArrayList;
 import static cn.harryh.arkpets.Const.droppedYThreshold;
 
 
+/** The physics of a pet: a 2D world made of monitor areas and window barriers, where the pet falls, slides,
+ * is pushed by other pets and bounces off the borders.
+ */
 public class Plane {
+    /** The top edges of the windows the pet can stand on: (left, right, top). */
     public final ArrayList<Vector3> barriers;
+    /** The other pets, which push this one away: (x, y, charge). */
     public final ArrayList<Vector3> pointCharges;
+    /** The areas the pet can be in, one per monitor. */
     public final ArrayList<RectArea> world;
     private final Vector2 obj;
     private final Vector2 position;
@@ -401,36 +407,45 @@ public class Plane {
     }
 
 
+    /** A rectangle of the world, with Y going up. */
     @SuppressWarnings("unused")
     public record RectArea(float left, float right, float top, float bottom) {
+        /** Gets the width of the rectangle. */
         public float getWidth() {
             return Math.abs(left - right);
         }
 
+        /** Gets the height of the rectangle. */
         public float getHeight() {
             return Math.abs(top - bottom);
         }
 
+        /** Whether a point is inside the rectangle. */
         public boolean isInArea(float x, float y) {
             return isXInOrthographic(x) && isYInOrthographic(y);
         }
 
+        /** Whether a point is inside the rectangle grown by the given allowances. */
         public boolean isInArea(float x, float y, float allowanceX, float allowanceY) {
             return isXInOrthographic(x, allowanceX) && isYInOrthographic(y, allowanceY);
         }
 
+        /** Whether an X position is between the left and right sides. */
         public boolean isXInOrthographic(float x) {
             return x >= left && x <= right;
         }
 
+        /** Whether a Y position is between the bottom and top sides. */
         public boolean isYInOrthographic(float y) {
             return y >= bottom && y <= top;
         }
 
+        /** Whether an X position is between the left and right sides, grown by the given allowance. */
         public boolean isXInOrthographic(float x, float allowance) {
             return x >= left - allowance && x <= right + allowance;
         }
 
+        /** Whether a Y position is between the bottom and top sides, grown by the given allowance. */
         public boolean isYInOrthographic(float y, float allowance) {
             return y >= bottom - allowance && y <= top + allowance;
         }

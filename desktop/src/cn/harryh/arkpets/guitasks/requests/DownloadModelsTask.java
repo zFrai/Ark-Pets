@@ -13,9 +13,13 @@ import java.net.URL;
 import static cn.harryh.arkpets.Const.PathConfig.tempDirPath;
 
 
+/** Downloads the zip archive of the models library. */
 public class DownloadModelsTask extends FetchAsFileTask {
     private SourceStrategy.Source selectedSource;
 
+    /** @param parent The pane the progress dialog is shown on.
+     * @param style How the task is shown.
+     */
     public DownloadModelsTask(StackPane parent, GuiTaskStyle style) {
         super(parent, style, tempDirPath);
         selectedSource = null;

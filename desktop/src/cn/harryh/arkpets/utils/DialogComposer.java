@@ -19,17 +19,24 @@ import java.util.*;
 import static cn.harryh.arkpets.Const.durationNormal;
 
 
+/** Loads the dialogs of the launcher from their FXML files, and shows them by id.
+ * @param <T> The application.
+ */
 public class DialogComposer<T extends Application> {
     private final T app;
     private final Map<String, DialogRecord<T>> dialogs;
     private final Set<DialogRecord<T>> activatedDialogs;
 
+    /** @param app The application. */
     public DialogComposer(T app) {
         this.app = app;
         dialogs = new HashMap<>();
         activatedDialogs = new HashSet<>();
     }
 
+    /** Gets the controller of a dialog.
+     * @throws IllegalStateException If there is no such dialog.
+     */
     public DialogController<T> getDialogController(String dialogId) {
         if (!dialogs.containsKey(dialogId))
             throw new IllegalStateException("No such dialog ID");

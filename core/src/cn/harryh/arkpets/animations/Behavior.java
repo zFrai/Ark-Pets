@@ -7,9 +7,15 @@ import cn.harryh.arkpets.animations.StochasticMatrix.StochasticState;
 import cn.harryh.arkpets.utils.Cached;
 
 
+/** Decides which animation a character plays: automatically (with a {@link StochasticMatrix}), on clicks,
+ * when dragged or dropped, and when switched manually in action mode.
+ */
 abstract public class Behavior {
+    /** The automatic animation, which is redrawn once the previous one has lasted its duration. */
     protected final Cached<AnimData> actionAutoGetter;
+    /** The transition matrix of the current stage. */
     protected StochasticMatrix currentMatrix;
+    /** The state of the automatic animation in the current matrix. */
     protected StochasticState currentState;
 
     private static final double minAnimCacheAge = 0.5;
@@ -107,10 +113,12 @@ abstract public class Behavior {
         return null;
     }
 
+    /** Gets the current transition weights for debugging, see {@link StochasticMatrix#getDebugMatrix()}. */
     public int[][] getDebugMatrix() {
         return currentMatrix.getDebugMatrix();
     }
 
+    /** Gets the current state of the automatic animation, for debugging. */
     public StochasticState getCurrentMatrixState() {
         return currentState;
     }

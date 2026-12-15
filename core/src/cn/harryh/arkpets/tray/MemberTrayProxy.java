@@ -10,6 +10,7 @@ import cn.harryh.arkpets.utils.Logger;
 import javax.swing.*;
 
 
+/** The tray of a pet, on the launcher side: a submenu of the launcher's tray icon whose actions are sent to the pet. */
 public class MemberTrayProxy extends MemberTray {
     private final SocketSession session;
     private final HostTray hostTray;
@@ -41,6 +42,7 @@ public class MemberTrayProxy extends MemberTray {
         });
     }
 
+    /** Shows the change stage item, once the pet says its model has more than one stage. */
     public void onCanChangeStage() {
         Logger.info("ProxyTray", "Can change stage");
         runOnEdt(() -> popMenu.add(optChangeStage, 3));

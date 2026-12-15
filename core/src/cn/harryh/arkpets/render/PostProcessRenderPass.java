@@ -21,6 +21,7 @@ import com.badlogic.gdx.utils.ScreenUtils;
  * to the screen along with additional effects such as outline and shadow.
  */
 public class PostProcessRenderPass {
+    /** The camera whose viewport this pass draws to. */
     protected final DynamicOrthographicCamara camera;
 
     private final SpriteBatch batch;
@@ -111,5 +112,17 @@ public class PostProcessRenderPass {
                 0, 0, passedTexture.getWidth(), passedTexture.getHeight(),
                 false, true);
         batch.end();
+    }
+
+    /** Releases the GPU resources of this render pass.
+     * [Single-process] Needed now that closing a pet no longer ends the process.
+     */
+    public void dispose() {
+        batch.dispose();
+        shader.dispose(); // The batch only disposes the shader it created itself, not a custom one
+        if (bgTexture != null) {
+            bgTexture.dispose();
+            bgTexture = null;
+        }
     }
 }

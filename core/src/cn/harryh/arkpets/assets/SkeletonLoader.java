@@ -23,17 +23,30 @@ import java.util.*;
 import static cn.harryh.arkpets.Const.PathConfig.tempDirPath;
 
 
+/** Reads the header of a Spine skeleton file (JSON or binary) and loads its skeleton data.
+ * It can also fix the files that the Spine runtime cannot parse, see {@link #needFix()}.
+ */
 public class SkeletonLoader {
+    /** The skeleton file. */
     protected final FileHandle file;
+    /** Whether the file is in JSON format (otherwise binary). */
     protected final boolean isJson;
+    /** The size in bytes of the header of a binary file. */
     protected final long headerSize;
 
+    /** The hash of the skeleton, as written by the Spine editor. */
     public final String hash;
+    /** The Spine version the skeleton was exported with. */
     public final String version;
+    /** The bounds of the skeleton in the setup pose. */
     public final float x, y, width, height;
+    /** Whether the file contains non-essential data (e.g. bone colors), which the binary format stores optionally. */
     public final boolean nonEssential;
+    /** The frame rate the animations were made with. */
     public final float fps;
+    /** The paths of the images and audio set in the Spine editor. */
     public final String images_path, audio_path;
+    /** The shared strings of the binary format. */
     public final List<String> strings;
 
     protected static final int MAX_SKELETON_FILE_SIZE = 64 << 20;
@@ -203,13 +216,16 @@ public class SkeletonLoader {
         }
     }
 
-    /** Loads the skeleton data with the texture atlas from the given atlas file.
+    /** Loads the texture atlas from the given atlas file.
+     * <p>
+     * [Single-process] Split out of {@link #loadSkeletonDataWith(FileHandle, float, boolean)} so that the
+     * caller keeps the atlas and can dispose its textures when the pet closes. With one process per pet the
+     * OS freed them on exit, but now the process outlives the pet, so they would leak otherwise.
      * @param atlasFile The file handle of the texture atlas file.
-     * @param scale The scale factor to be applied to the skeleton data.
      * @param forceMipmap Whether to force enable mipmapping for the atlas textures.
-     * @return A skeleton data instance.
+     * @return A texture atlas instance, which the caller must dispose.
      */
-    public SkeletonData loadSkeletonDataWith(FileHandle atlasFile, float scale, boolean forceMipmap) {
+    public static TextureAtlas loadAtlas(FileHandle atlasFile, boolean forceMipmap) {
         TextureAtlasData atlasData = new TextureAtlasData(atlasFile, atlasFile.parent(), false);
         if (forceMipmap) {
             for (TextureAtlasData.Page page : atlasData.getPages()) {
@@ -217,9 +233,23 @@ public class SkeletonLoader {
                 page.useMipMaps = true;
             }
         }
-        return loadSkeletonDataWith(new TextureAtlas(atlasData), scale);
+        return new TextureAtlas(atlasData);
     }
 
+    /** Loads the skeleton data with the texture atlas from the given atlas file.
+     * @param atlasFile The file handle of the texture atlas file.
+     * @param scale The scale factor to be applied to the skeleton data.
+     * @param forceMipmap Whether to force enable mipmapping for the atlas textures.
+     * @return A skeleton data instance.
+     */
+    public SkeletonData loadSkeletonDataWith(FileHandle atlasFile, float scale, boolean forceMipmap) {
+        return loadSkeletonDataWith(loadAtlas(atlasFile, forceMipmap), scale);
+    }
+
+    /** Fixes a string of the skeleton that the Spine runtime would fail to match.
+     * @param s The string.
+     * @return The fixed string.
+     */
     protected static String fixString(String s) {
         // Remove trailing whitespaces, see ArkPets Issue #150.
         // https://github.com/isHarryh/Ark-Pets/issues/150
@@ -235,6 +265,11 @@ public class SkeletonLoader {
         return s;
     }
 
+    /** Detects the format of a skeleton file from its first non-blank character.
+     * @param file The skeleton file.
+     * @return {@code true} for JSON, {@code false} for binary.
+     * @throws IOException If the file is empty or unreadable.
+     */
     protected static boolean isJson(FileHandle file) throws IOException {
         try (InputStream is = file.read()) {
             byte[] buffer = new byte[1024];
@@ -252,6 +287,10 @@ public class SkeletonLoader {
         }
     }
 
+    /** Reads a boolean (one byte) of the binary format.
+     * @param is The stream.
+     * @param bytesRead A one-element counter of the bytes read, increased by this method.
+     */
     protected static boolean readBoolean(InputStream is, long[] bytesRead) throws IOException {
         int b = is.read();
         if (b == -1) {
@@ -261,9 +300,14 @@ public class SkeletonLoader {
         return b != 0;
     }
 
+    /** Reads a little-endian float (4 bytes) of the binary format.
+     * @param is The stream.
+     * @param bytesRead A one-element counter of the bytes read, increased by this method.
+     */
     protected static float readFloat(InputStream is, long[] bytesRead) throws IOException {
-        byte[] bytes = new byte[4];
-        int read = is.read(bytes);
+        // readNBytes() keeps reading until it has the 4 bytes; a plain read() may legally return fewer
+        byte[] bytes = is.readNBytes(4);
+        int read = bytes.length;
         if (read != 4) {
             throw new EOFException("Unexpected end of stream");
         }
@@ -272,6 +316,10 @@ public class SkeletonLoader {
         return bb.getFloat();
     }
 
+    /** Reads a variable-length int (1 to 5 bytes, 7 bits each) of the binary format.
+     * @param is The stream.
+     * @param bytesRead A one-element counter of the bytes read, increased by this method.
+     */
     protected static int readVarInt(InputStream is, long[] bytesRead) throws IOException {
         int result = 0;
         for (int i = 0; i < 5; i++) {
@@ -288,13 +336,19 @@ public class SkeletonLoader {
         return result;
     }
 
+    /** Reads a string of the binary format: its length plus one as a var-int, then its UTF-8 bytes.
+     * @param is The stream.
+     * @param bytesRead A one-element counter of the bytes read, increased by this method.
+     * @return The string; empty for a null or empty string.
+     */
     protected static String readString(InputStream is, long[] bytesRead) throws IOException {
         int length = readVarInt(is, bytesRead);
         if (length <= 1) {
             return "";
         }
-        byte[] b = new byte[length - 1];
-        int read = is.read(b);
+        // readNBytes() keeps reading until it has every byte; a plain read() may legally return fewer
+        byte[] b = is.readNBytes(length - 1);
+        int read = b.length;
         if (read != length - 1) {
             throw new EOFException("Unexpected end of stream");
         }
@@ -302,16 +356,19 @@ public class SkeletonLoader {
         return new String(b, StandardCharsets.UTF_8);
     }
 
+    /** Writes a boolean (one byte) in the binary format. */
     protected static void writeBoolean(OutputStream os, boolean value) throws IOException {
         os.write(value ? 1 : 0);
     }
 
+    /** Writes a little-endian float (4 bytes) in the binary format. */
     protected static void writeFloat(OutputStream os, float value) throws IOException {
         ByteBuffer bb = ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN);
         bb.putFloat(value);
         os.write(bb.array());
     }
 
+    /** Writes a variable-length int (7 bits per byte) in the binary format. */
     protected static void writeVarInt(OutputStream os, int value) throws IOException {
         do {
             int b = value & 0x7F;
@@ -323,6 +380,7 @@ public class SkeletonLoader {
         } while (value != 0);
     }
 
+    /** Writes a string in the binary format: its length plus one as a var-int, then its UTF-8 bytes. */
     protected static void writeString(OutputStream os, String value) throws IOException {
         byte[] bytes = value.getBytes(StandardCharsets.UTF_8);
         int length = bytes.length + 1;

@@ -17,6 +17,7 @@ import java.util.List;
 import static cn.harryh.arkpets.Const.charsetDefault;
 
 
+/** The logger of ArkPets: writes to the console and to a log file, with a tag before each message. */
 public class Logger {
     protected static final org.apache.log4j.Logger rootLogger = org.apache.log4j.Logger.getRootLogger();
     protected static final org.apache.log4j.Logger currentLogger = rootLogger;
@@ -164,12 +165,18 @@ public class Logger {
             currentLogger.error(combine(tag, message), error);
     }
 
+    /** Joins a tag and a message into one log line. */
     protected static String combine(String tag, String message) {
         return tag + ": " + message;
     }
 
 
+    /** Deletes the oldest log files. */
     protected static class Cleaner {
+        /** Deletes the oldest log files with the given prefix so that fewer than the given count remain.
+         * @param logPrefixName The prefix of the log file names.
+         * @param maxFileCount The number of files to keep, counting the one about to be created; at least 1.
+         */
         public static void cleanByModifiedTime(String logPrefixName, int maxFileCount) {
             List<File> fileList = getAllLogs(logPrefixName);
             maxFileCount = Math.max(1, maxFileCount);

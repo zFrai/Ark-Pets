@@ -21,6 +21,7 @@ public final class CorePerformanceSampler {
     private int activeHeight;
     private long frameStartNanos;
 
+    /** Initializes a sampler with no data. */
     public CorePerformanceSampler() {
         java.lang.management.OperatingSystemMXBean bean = ManagementFactory.getOperatingSystemMXBean();
         operatingSystem = bean instanceof OperatingSystemMXBean candidate ? candidate : null;

@@ -24,7 +24,9 @@ import java.security.spec.KeySpec;
 import java.util.*;
 
 
+/** Helpers to store secrets (e.g. the MirrorChyan CDK) in the config file without writing them in plain text. */
 public class SecretUtils {
+    /** A reversible encryption of strings. */
     public interface SecretAlgorithm {
         String encrypt(String plaintext) throws GeneralSecurityException;
 
@@ -32,15 +34,22 @@ public class SecretUtils {
     }
 
 
+    /** A weak encryption bound to the device: the key is derived from the network interfaces and the host name, so the
+     * secret cannot be read on another computer. It only prevents casual reading, not a determined attacker.
+     */
     public static class WeakEncryptionV0 implements SecretAlgorithm {
         private static final Charset charset = StandardCharsets.UTF_8;
         private static final int MAX_KEY_CANDIDATES = 64;
 
+        /** Generates the candidate keys of this device, the most stable first, so that decryption still works after a
+         * minor change of the network setup.
+         */
         public static class DeviceBindingKeyGenerator implements Iterator<String> {
             private final HashMap<NetworkInterface, Byte> niScoreMap;
             private final Iterator<NetworkInterface> niIter;
             private final String hostname;
 
+            /** Collects the network interfaces and the host name of this device. */
             public DeviceBindingKeyGenerator() {
                 this.niScoreMap = new HashMap<>();
 

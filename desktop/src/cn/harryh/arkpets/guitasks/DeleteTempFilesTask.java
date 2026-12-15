@@ -17,10 +17,18 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 
+/** Deletes the old files of the temporary directory whose names match a pattern. */
 public abstract class DeleteTempFilesTask extends GuiTask {
+    /** The pattern of the names of the files to delete. */
     protected final Pattern regex;
+    /** Only the files modified before this time (in epoch milliseconds) are deleted. */
     protected final long timestamp;
 
+    /** @param parent The pane the progress dialog is shown on.
+     * @param style How the task is shown.
+     * @param matchRegex The pattern of the names of the files to delete.
+     * @param beforeMillis Only the files older than this many milliseconds are deleted.
+     */
     public DeleteTempFilesTask(StackPane parent, GuiTaskStyle style, String matchRegex, long beforeMillis) {
         super(parent, style);
         this.regex = Pattern.compile(matchRegex);

@@ -16,8 +16,12 @@ import java.util.*;
  * @since ArkPets 2.3
  */
 public class AnimClipGroup implements Collection<AnimClip> {
+    /** The clips of this group, in their original order. */
     protected final ArrayList<AnimClip> animClipList;
 
+    /** Initializes a group with every animation of a skeleton, and renumbers their stages from 0.
+     * @param animations The Spine animations.
+     */
     public AnimClipGroup(Iterable<Animation> animations) {
         this.animClipList = new ArrayList<>();
         for (Animation a : animations)
@@ -25,6 +29,9 @@ public class AnimClipGroup implements Collection<AnimClip> {
         sortStages();
     }
 
+    /** Initializes a group with a copy of the given clips, used for the search results.
+     * @param animClips The clips.
+     */
     protected AnimClipGroup(Collection<AnimClip> animClips) {
         this.animClipList = new ArrayList<>(animClips);
     }
@@ -163,6 +170,9 @@ public class AnimClipGroup implements Collection<AnimClip> {
         }));
     }
 
+    /** Renumbers the stages of the clips so that the valid ones are 0, 1, 2... in their original order,
+     * whatever naming style the model used. Unrecognized stages stay at -1.
+     */
     protected void sortStages() {
         HashSet<Integer> existing = new HashSet<>();
         for (AnimClip a : animClipList)

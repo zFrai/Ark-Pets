@@ -19,10 +19,12 @@ import java.util.List;
 import java.util.Map;
 
 
+/** Sends anonymous crash and usage reports with Sentry, if the user allows it and the SDK is configured. */
 public class SentryHelper {
     private static boolean enable = false;
     private static boolean sdkAvailable = false;
 
+    /** Initializes the Sentry SDK. The reports stay off until {@link #setEnable(boolean)} is called with {@code true}. */
     public static void init() {
         try {
             Sentry.init(options -> {
@@ -51,10 +53,12 @@ public class SentryHelper {
 
     private static HeartbeatSession<WalDesktopHeartbeatCodec.WalDesktopHeartbeatEvent> desktopSession;
 
+    /** Starts writing the heartbeats of the launcher. */
     public static void beginDesktopSession() {
         desktopSession = new HeartbeatSession<>(WalDesktopHeartbeatCodec.INSTANCE, WalDesktopHeartbeatCodec.WalDesktopHeartbeatEvent::new);
     }
 
+    /** Stops writing the heartbeats of the launcher. */
     public static void endDesktopSession() {
         if (desktopSession != null)
             desktopSession.finish();
@@ -234,6 +238,10 @@ public class SentryHelper {
         return attributes;
     }
 
+    /** Sends log files the user chose to upload.
+     * @param fileList The paths of the files.
+     * @return {@code true} if they were sent.
+     */
     public static boolean captureLogFeedback(List<String> fileList) {
         if (!sdkAvailable) {
             Logger.warn("Telemetry", "Sentry SDK unavailable, unable to upload the user log feedback");
@@ -251,6 +259,7 @@ public class SentryHelper {
         return true;
     }
 
+    /** Reports the sessions and crashes recorded in the write-ahead logs since the last run, then deletes the logs. */
     public static void consumePendingWal() {
         if (!sdkAvailable) {
             Logger.debug("Telemetry", "Sentry SDK unavailable, now keeping existing WAL files");
@@ -392,14 +401,17 @@ public class SentryHelper {
     ) {
     }
 
+    /** Whether reports are sent. */
     public static boolean isEnable() {
         return enable;
     }
 
+    /** Whether the Sentry SDK is initialized and configured. */
     public static boolean isSdkAvailable() {
         return sdkAvailable;
     }
 
+    /** Enables or disables the reports; they stay off if the SDK is not available. */
     public static void setEnable(boolean enable) {
         SentryHelper.enable = enable && sdkAvailable;
     }

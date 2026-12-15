@@ -23,12 +23,16 @@ public class Version implements Comparable<Version> {
     private final int patch;
     private static final int defaultNumber = 0;
 
+    /** Initializes a version from its three numbers. */
     public Version(int major, int minor, int patch) {
         this.major = major;
         this.minor = minor;
         this.patch = patch;
     }
 
+    /** Parses a version such as {@code "v3.11.0"}. Missing numbers are 0.
+     * @throws IllegalArgumentException If a number is not an integer.
+     */
     public Version(String string) throws IllegalArgumentException {
         if (string.startsWith("v") || string.startsWith("V"))
             string = string.substring(1);
@@ -38,17 +42,24 @@ public class Version implements Comparable<Version> {
         patch = array.length > 2 ? Integer.parseInt(array[2]) : defaultNumber;
     }
 
+    /** Initializes a version from an array of up to three numbers. Missing numbers are 0. */
     public Version(int[] array) {
         major = array.length > 0 ? array[0] : defaultNumber;
         minor = array.length > 1 ? array[1] : defaultNumber;
         patch = array.length > 2 ? array[2] : defaultNumber;
     }
 
+    /** Whether this version is newer than another one.
+     * @return {@code false} if the other version is {@code null}.
+     */
     public boolean greaterThan(Version another) {
         if (another == null) return false;
         return compareTo(another) > 0;
     }
 
+    /** Whether this version is older than another one.
+     * @return {@code false} if the other version is {@code null}.
+     */
     public boolean lessThan(Version another) {
         if (another == null) return false;
         return compareTo(another) < 0;

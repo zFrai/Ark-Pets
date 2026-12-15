@@ -19,6 +19,9 @@ import java.io.File;
 import java.io.FileNotFoundException;
 
 
+/** The startup config for Windows: a shortcut to ArkPets.exe in the user's Startup folder.
+ * Only available when ArkPets runs from its installed executable.
+ */
 public class WindowsStartupConfig extends StartupConfig {
     private boolean available;
     private File startupFile;
@@ -28,6 +31,7 @@ public class WindowsStartupConfig extends StartupConfig {
     private static final String oldStartupScript = "ArkPetsStartupService.vbs";
     private static final String uninstallTarget  = "unins000.exe";
 
+    /** Checks whether auto-startup is available, and migrates the startup script of old versions to a shortcut. */
     public WindowsStartupConfig() {
         try {
             File startupDir = new File(System.getProperty("user.home") + "/AppData/Roaming/Microsoft/Windows/Start Menu/Programs/Startup");
@@ -108,6 +112,7 @@ public class WindowsStartupConfig extends StartupConfig {
             super(ptr);
         }
 
+        /** Saves the shortcut to the given path. */
         public void Save(String path) {
             int res = this._invokeNativeInt(6, new Object[]{this.getPointer(), new WString(path), true});
             COMUtils.checkRC(new WinNT.HRESULT(res));
@@ -124,6 +129,7 @@ public class WindowsStartupConfig extends StartupConfig {
             super(ptr);
         }
 
+        /** Creates a new shortcut COM object. */
         public static IShellLink create() {
             PointerByReference p = new PointerByReference();
             WinNT.HRESULT hr = Ole32.INSTANCE.CoCreateInstance(CLSID_ShellLink, Pointer.NULL, WTypes.CLSCTX_INPROC_SERVER, IID_IShellLinkW, p);
@@ -131,21 +137,25 @@ public class WindowsStartupConfig extends StartupConfig {
             return new IShellLink(p.getValue());
         }
 
+        /** Sets the target of the shortcut. */
         public void SetPath(String path) {
             int res = this._invokeNativeInt(20, new Object[]{this.getPointer(), new WString(path)});
             COMUtils.checkRC(new WinNT.HRESULT(res));
         }
 
+        /** Sets the working directory of the shortcut. */
         public void SetWorkingDirectory(String path) {
             int res = this._invokeNativeInt(9, new Object[]{this.getPointer(), new WString(path)});
             COMUtils.checkRC(new WinNT.HRESULT(res));
         }
 
+        /** Sets the command line arguments of the shortcut. */
         public void SetArguments(String arg) {
             int res = this._invokeNativeInt(11, new Object[]{this.getPointer(), new WString(arg)});
             COMUtils.checkRC(new WinNT.HRESULT(res));
         }
 
+        /** Gets the interface used to save the shortcut to a file. */
         public IPersistFile getPF() {
             PointerByReference p = new PointerByReference();
             WinNT.HRESULT hr = this.QueryInterface(new Guid.REFIID(new Guid.IID(IID_IPersistFile)), p);

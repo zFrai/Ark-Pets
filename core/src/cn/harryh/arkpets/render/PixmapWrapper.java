@@ -13,11 +13,14 @@ import java.util.HashMap;
 import java.util.zip.Deflater;
 
 
+/** Helpers to draw on a pixmap and save it, used to debug the rendering. */
 public class PixmapWrapper {
+    /** The wrapped pixmap, or {@code null} once disposed. */
     protected Pixmap pixmap;
 
     protected static HashMap<String, Color[]> cmapCache = new HashMap<>(4);
 
+    /** @param pixmap The pixmap to wrap; it is disposed with this wrapper. */
     public PixmapWrapper(Pixmap pixmap) {
         this.pixmap = pixmap;
     }

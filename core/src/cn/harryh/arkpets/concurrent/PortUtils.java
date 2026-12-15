@@ -18,6 +18,7 @@ import java.net.SocketException;
 import java.util.UUID;
 
 
+/** Helpers to find the port of the tray server ({@link SocketServer}) among a list of candidate ports. */
 public class PortUtils {
     /** Gets server port for client to connect to.
      * @param expectedPorts The candidate ports to query.
@@ -73,6 +74,7 @@ public class PortUtils {
     /** This exception indicates that there is no port in idle.
      */
     public static class NoPortAvailableException extends IllegalStateException {
+        /** Initializes the exception with its default message. */
         public NoPortAvailableException() {
             super("No port is available.");
         }
@@ -82,6 +84,7 @@ public class PortUtils {
     /** This exception indicates that a server is already running.
      */
     public static class ServerCollisionException extends IllegalStateException {
+        /** Initializes the exception with its default message. */
         public ServerCollisionException() {
             super("A server is already running.");
         }
@@ -91,6 +94,7 @@ public class PortUtils {
     /** This exception indicates that no running server is found.
      */
     public static class NoServerRunningException extends IllegalStateException {
+        /** Initializes the exception with its default message. */
         public NoServerRunningException() {
             super("No running server is found.");
         }

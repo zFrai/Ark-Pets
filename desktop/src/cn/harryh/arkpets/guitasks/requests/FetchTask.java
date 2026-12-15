@@ -11,9 +11,15 @@ import javafx.scene.layout.StackPane;
 import java.net.URL;
 
 
+/** Downloads something over HTTPS. */
 abstract public class FetchTask extends GuiTask {
+    /** The largest download accepted, in bytes. */
     protected final long contentLengthLimit;
 
+    /** @param parent The pane the progress dialog is shown on.
+     * @param style How the task is shown.
+     * @param contentLengthLimit The largest download accepted, in bytes.
+     */
     public FetchTask(StackPane parent, GuiTaskStyle style, long contentLengthLimit) {
         super(parent, style);
         if (contentLengthLimit <= 0)

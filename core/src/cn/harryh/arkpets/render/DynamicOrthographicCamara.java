@@ -11,13 +11,20 @@ import java.nio.ByteBuffer;
 import java.util.Objects;
 
 
+/** An orthographic camera whose viewport can grow or shrink on each side (its "insert"), so that the window can
+ * fit the visible part of the character as it moves.
+ */
 public class DynamicOrthographicCamara extends OrthographicCamera {
+    /** The width of the viewport without insert. */
     protected final int initWidth;
+    /** The height of the viewport without insert. */
     protected final int initHeight;
+    /** The margin kept around the visible pixels when fitting the insert. */
     protected final int paddingLength;
     protected final Insert curInsert = new Insert();
     protected final Insert maxInsert = new Insert();
     protected final Insert minInsert = new Insert();
+    /** The cached frame buffer, see {@link #getFBO()}. */
     protected FrameBuffer fbo;
 
     protected static final int stepLength = 2;
@@ -33,6 +40,9 @@ public class DynamicOrthographicCamara extends OrthographicCamera {
         setInsert(new Insert());
     }
 
+    /** Sets the insert, clamped between the minimum and maximum inserts, and resizes the viewport.
+     * @param insert The new insert.
+     */
     public void setInsert(Insert insert) {
         // Update insert
         insert.limitMax(maxInsert);
@@ -42,16 +52,30 @@ public class DynamicOrthographicCamara extends OrthographicCamera {
         setToOrtho(cameraYDown, getWidth(), getHeight());
     }
 
+    /** Sets the maximum insert of each side.
+     * @param length The maximum length, in pixels.
+     */
     public void setMaxInsert(int length) {
         maxInsert.set(length);
         setInsert(curInsert);
     }
 
+    /** Sets the minimum insert of each side.
+     * @param length The minimum length, in pixels.
+     */
     public void setMinInsert(int length) {
         minInsert.set(length);
         setInsert(curInsert);
     }
 
+    /** Computes the insert that fits the visible pixels of a rendered frame, with some padding.
+     * A side touched by a visible pixel grows; a side with only transparent pixels shrinks.
+     * @param pixmap The rendered frame.
+     * @param alphaThreshold The lowest alpha (from 0 to 1) of a pixel considered visible.
+     * @param flippedX Whether the frame is mirrored horizontally.
+     * @param flippedY Whether the frame is mirrored vertically.
+     * @return A new insert; the current one is not changed.
+     */
     public Insert getFittedInsert(Pixmap pixmap, float alphaThreshold, boolean flippedX, boolean flippedY) {
         final Insert insert = curInsert.clone();
         final int edgeWidth = pixmap.getWidth() - 1;
@@ -157,12 +181,25 @@ public class DynamicOrthographicCamara extends OrthographicCamera {
         return curInsert;
     }
 
+    /** Whether the insert is at its maximum. */
     public boolean isInsertMaxed() {
         return curInsert.equals(maxInsert);
     }
 
+    /** Sets the insert to its maximum. */
     public void setInsertMaxed() {
         setInsert(maxInsert);
+    }
+
+    /** Releases the cached frame buffer.
+     * [Single-process] A frame buffer belongs to the GL context of its own window (unlike textures, it is not
+     * shared between windows), so it must be disposed while that window's context is current.
+     */
+    public void dispose() {
+        if (fbo != null) {
+            fbo.dispose();
+            fbo = null;
+        }
     }
 
     @Override
@@ -190,12 +227,18 @@ public class DynamicOrthographicCamara extends OrthographicCamera {
     }
 
 
+    /** The extra length of each side of the viewport, in pixels. It may be negative. */
     public static class Insert {
+        /** The extra length of the top side. */
         public int top;
+        /** The extra length of the bottom side. */
         public int bottom;
+        /** The extra length of the left side. */
         public int left;
+        /** The extra length of the right side. */
         public int right;
 
+        /** Initializes an insert with a length for each side. */
         public Insert(int top, int bottom, int left, int right) {
             this.top = top;
             this.bottom = bottom;
@@ -203,14 +246,19 @@ public class DynamicOrthographicCamara extends OrthographicCamera {
             this.right = right;
         }
 
+        /** Initializes an insert with the same length on each side. */
         public Insert(int length) {
             set(length, length, length, length);
         }
 
+        /** Initializes an empty insert. */
         public Insert() {
             set(0);
         }
 
+        /** Lowers each side to at most the given insert.
+         * @param maxInsert The maximum insert, or {@code null} for no limit.
+         */
         public void limitMax(Insert maxInsert) {
             if (maxInsert == null)
                 return;
@@ -220,6 +268,9 @@ public class DynamicOrthographicCamara extends OrthographicCamera {
             right = Math.min(right, maxInsert.right);
         }
 
+        /** Raises each side to at least the given insert.
+         * @param minInsert The minimum insert, or {@code null} for no limit.
+         */
         public void limitMin(Insert minInsert) {
             if (minInsert == null)
                 return;
@@ -229,18 +280,21 @@ public class DynamicOrthographicCamara extends OrthographicCamera {
             right = Math.max(right, minInsert.right);
         }
 
+        /** Swaps the left and right sides. */
         public void swapHorizontal() {
             left += right;
             right = left - right;
             left -= right;
         }
 
+        /** Swaps the top and bottom sides. */
         public void swapVertical() {
             bottom += top;
             top = bottom - top;
             bottom -= top;
         }
 
+        /** Sets the length of each side. */
         public void set(int top, int bottom, int left, int right) {
             this.top = top;
             this.bottom = bottom;
@@ -248,10 +302,12 @@ public class DynamicOrthographicCamara extends OrthographicCamera {
             this.right = right;
         }
 
+        /** Sets the same length on each side. */
         public void set(int length) {
             set(length, length, length, length);
         }
 
+        /** Copies the lengths of another insert. */
         public void set(Insert insert) {
             set(insert.top, insert.bottom, insert.left, insert.right);
         }

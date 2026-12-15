@@ -3,14 +3,15 @@
  */
 package cn.harryh.arkpets.animations;
 
-import java.util.stream.IntStream;
-
 
 /** The stochastic matrix (markov matrix) to manage the transition of auto-played animations in a natural way.
  */
 public class StochasticMatrix {
+    /** One row per state: the weights of the transitions from that state. */
     protected final StochasticMatrixRow[] weights;
+    /** The disabled states, shared by every row, e.g. a state whose animation the model does not have. */
     protected final boolean[] disabled;
+    /** The animation bound to each state. */
     protected final AnimData[] binds;
 
     private static final int[][] DEFAULT_WEIGHTS = new int[][]{
@@ -33,14 +34,27 @@ public class StochasticMatrix {
         MOVE_R,
         SPECIAL;
 
+        // values() returns a new array on every call, so it is cached once.
+        private static final StochasticState[] VALUES = values();
+
+        /** Gets the state that follows this one, wrapping around after the last state. */
         public StochasticState next() {
-            int ord = (ordinal() + 1) % StochasticState.values().length;
-            return StochasticState.values()[ord];
+            return VALUES[(ordinal() + 1) % VALUES.length];
         }
 
+        /** Gets the state that precedes this one, wrapping around before the first state. */
         public StochasticState prev() {
-            int ord = (ordinal() - 1 + StochasticState.values().length) % StochasticState.values().length;
-            return StochasticState.values()[ord];
+            return VALUES[(ordinal() - 1 + VALUES.length) % VALUES.length];
+        }
+
+        /** Gets the state of the given ordinal, without allocating a new array like {@code values()} does. */
+        static StochasticState of(int ordinal) {
+            return VALUES[ordinal];
+        }
+
+        /** Gets the number of states. */
+        static int count() {
+            return VALUES.length;
         }
     }
 
@@ -49,13 +63,21 @@ public class StochasticMatrix {
      * @param disabledRef The reference to the disabled states array. If a state is disabled, its weight is ignored.
      */
     private record StochasticMatrixRow(int[] weights, boolean[] disabledRef) {
+        /** @throws IllegalArgumentException If there is not one weight per state. */
         public StochasticMatrixRow {
-            if (weights.length != StochasticState.values().length)
+            if (weights.length != StochasticState.count())
                 throw new IllegalArgumentException("Weights length mismatch");
         }
 
+        /** Draws a random state, each enabled state being chosen with a probability proportional to its weight.
+         * @return The drawn state, or {@code null} if no enabled state has a weight.
+         */
         public StochasticState random() {
-            int sum = IntStream.range(0, weights.length).filter(i -> !disabledRef[i]).map(i -> weights[i]).sum();
+            // A plain loop instead of an IntStream, to avoid allocating a stream on every draw.
+            int sum = 0;
+            for (int i = 0; i < weights.length; i++)
+                if (!disabledRef[i])
+                    sum += weights[i];
             int rnd = (int) (Math.random() * sum);
             int acc = 0;
             for (int i = 0; i < weights.length; i++) {
@@ -63,7 +85,7 @@ public class StochasticMatrix {
                     continue;
                 acc += weights[i];
                 if (rnd < acc)
-                    return StochasticState.values()[i];
+                    return StochasticState.of(i);
             }
             return null;
         }
@@ -81,19 +103,23 @@ public class StochasticMatrix {
      *                and each column corresponds to the weight of transition to another state.
      */
     public StochasticMatrix(int[][] weights) {
-        if (weights.length != StochasticState.values().length)
+        if (weights.length != StochasticState.count())
             throw new IllegalArgumentException("Weights length mismatch");
         this.weights = new StochasticMatrixRow[weights.length];
-        this.disabled = new boolean[StochasticState.values().length];
-        this.binds = new AnimData[StochasticState.values().length];
+        this.disabled = new boolean[StochasticState.count()];
+        this.binds = new AnimData[StochasticState.count()];
         // Clone the weight arrays to prevent this matrix from modifying the given ones.
         for (int i = 0; i < weights.length; i++)
             this.weights[i] = new StochasticMatrixRow(weights[i].clone(), this.disabled);
     }
 
+    /** Gets the animation of the first enabled state after the given one, used to cycle animations in action mode.
+     * @param state The current state.
+     * @return The animation, or the one of the given state if no other state is enabled.
+     */
     public AnimData nextAnimOf(StochasticState state) {
         StochasticState newState = state;
-        for (int i = 0; i < StochasticState.values().length; i++) {
+        for (int i = 0; i < StochasticState.count(); i++) {
             newState = newState.next();
             if (!disabled[newState.ordinal()])
                 return binds[newState.ordinal()];
@@ -101,9 +127,13 @@ public class StochasticMatrix {
         return binds[state.ordinal()];
     }
 
+    /** Gets the animation of the first enabled state before the given one, used to cycle animations in action mode.
+     * @param state The current state.
+     * @return The animation, or the one of the given state if no other state is enabled.
+     */
     public AnimData prevAnimOf(StochasticState state) {
         StochasticState newState = state;
-        for (int i = 0; i < StochasticState.values().length; i++) {
+        for (int i = 0; i < StochasticState.count(); i++) {
             newState = newState.prev();
             if (!disabled[newState.ordinal()])
                 return binds[newState.ordinal()];
@@ -120,10 +150,15 @@ public class StochasticMatrix {
         return newState == null ? state : newState;
     }
 
+    /** Gets the animation bound to the given state, or {@code null}. */
     public AnimData getStateAnim(StochasticState state) {
         return binds[state.ordinal()];
     }
 
+    /** Binds an animation to a state.
+     * @param state The state.
+     * @param anim The animation played in that state.
+     */
     public void bind(StochasticState state, AnimData anim) {
         binds[state.ordinal()] = anim;
     }
@@ -146,10 +181,12 @@ public class StochasticMatrix {
         }
     }
 
+    /** Disables a state, so that it is never transited to. */
     public void disable(StochasticState state) {
         disabled[state.ordinal()] = true;
     }
 
+    /** Whether every state is disabled. */
     public boolean isAllDisabled() {
         for (boolean d : disabled)
             if (!d)
@@ -157,8 +194,9 @@ public class StochasticMatrix {
         return true;
     }
 
+    /** Gets a copy of the weights for debugging. The weight of a disabled state is shown as negative. */
     public int[][] getDebugMatrix() {
-        int[][] matrix = new int[StochasticState.values().length][StochasticState.values().length];
+        int[][] matrix = new int[StochasticState.count()][StochasticState.count()];
         for (int i = 0; i < weights.length; i++) {
             StochasticMatrixRow row = weights[i];
             for (int j = 0; j < row.weights.length; j++) {

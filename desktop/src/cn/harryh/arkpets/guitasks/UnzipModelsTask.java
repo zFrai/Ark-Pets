@@ -9,7 +9,12 @@ import javafx.scene.layout.StackPane;
 import static cn.harryh.arkpets.Const.PathConfig;
 
 
+/** Unzips a downloaded models library into the temporary directory. */
 public class UnzipModelsTask extends UnzipTask {
+    /** @param parent The pane the progress dialog is shown on.
+     * @param style How the task is shown.
+     * @param zipPath The zip archive.
+     */
     public UnzipModelsTask(StackPane parent, GuiTaskStyle style, String zipPath) {
         super(parent, style, zipPath, PathConfig.tempModelsUnzipDirPath);
     }

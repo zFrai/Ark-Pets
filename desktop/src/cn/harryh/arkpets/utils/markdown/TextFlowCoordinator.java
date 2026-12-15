@@ -14,6 +14,7 @@ public class TextFlowCoordinator {
     private final HtmlWriter writer;
     private TextFlowStatus status;
 
+    /** @param writer The writer of the FXML. */
     public TextFlowCoordinator(HtmlWriter writer) {
         this.writer = writer;
         this.status = TextFlowStatus.CLOSED;

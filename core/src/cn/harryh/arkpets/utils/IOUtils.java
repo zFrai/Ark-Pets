@@ -20,7 +20,9 @@ import java.util.zip.ZipOutputStream;
 import static cn.harryh.arkpets.Const.zipBufferSizeDefault;
 
 
+/** Helpers for files, hashes and zip archives. */
 public class IOUtils {
+    /** Helpers to read, write, hash and delete files. */
     public static class FileUtil {
         /** Reads the entire file into a byte array.
          * @param file The file to read from.
@@ -191,6 +193,7 @@ public class IOUtils {
     }
 
 
+    /** Helpers to create and extract zip archives. */
     public static class ZipUtil {
         /** Unzips the entire zip file into the given directory.
          * @param zipFilePath The path of the zip file.

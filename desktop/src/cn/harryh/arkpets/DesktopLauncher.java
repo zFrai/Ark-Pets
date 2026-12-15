@@ -21,6 +21,9 @@ import static cn.harryh.arkpets.Const.*;
  * @see ArkHomeFX
  */
 public class DesktopLauncher {
+    /** Starts the launcher.
+     * @param args The command line arguments, e.g. {@code --direct-start} to start a pet without the launcher.
+     */
     public static void main(String[] args) {
         // Disable assistive technologies
         System.setProperty("javax.accessibility.assistive_technologies", "");

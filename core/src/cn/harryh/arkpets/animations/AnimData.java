@@ -20,6 +20,7 @@ public record AnimData(
         boolean isStrict,
         int mobility
 ) {
+    /** @throws IllegalArgumentException If {@code animClip} is null. */
     public AnimData {
         if (animClip == null)
             throw new IllegalArgumentException("animClip cannot be null");
@@ -61,6 +62,7 @@ public record AnimData(
             return new AnimData(this.animClip, this.animNext.join(animNext), this.isLoop, this.isStrict, this.mobility);
     }
 
+    /** Gets the full name of the Spine animation to play. */
     public String name() {
         return animClip.fullName;
     }

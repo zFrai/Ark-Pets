@@ -26,109 +26,112 @@ import static cn.harryh.arkpets.Const.hexColorRegex;
 import static com.alibaba.fastjson2.JSONWriter.Feature.PrettyFormat;
 
 
+/** The config of ArkPets, stored as JSON in the external config file and shared by the launcher and the pets.
+ * Each field is one config item; its default value comes from the internal default config.
+ */
 public class ArkConfig implements Serializable {
     private static final URL configDefault = Objects.requireNonNull(ArkConfig.class.getResource(Const.configInternal));
     private static final File configCustom = new File(Const.configExternal);
     private static boolean isNewcomer = false;
 
     // Config items and default values:
-    /** @since ArkPets 1.0 */ @JSONField(defaultValue = "4")
+    /** How active the pet is (the higher, the more often it changes its action). @since ArkPets 1.0 */ @JSONField(defaultValue = "4")
     public int          behavior_ai_activation;
-    /** @since ArkPets 1.0 */ @JSONField(defaultValue = "true")
+    /** Whether the pet reacts when clicked. @since ArkPets 1.0 */ @JSONField(defaultValue = "true")
     public boolean      behavior_allow_interact;
-    /** @since ArkPets 1.0 */ @JSONField(defaultValue = "true")
+    /** Whether the pet can sit. @since ArkPets 1.0 */ @JSONField(defaultValue = "true")
     public boolean      behavior_allow_sit;
-    /** @since ArkPets 3.6 */ @JSONField(defaultValue = "false")
+    /** Whether the pet can sleep. @since ArkPets 3.6 */ @JSONField(defaultValue = "false")
     public boolean      behavior_allow_sleep;
-    /** @since ArkPets 3.6 */ @JSONField(defaultValue = "true")
+    /** Whether the pet can play its special animations. @since ArkPets 3.6 */ @JSONField(defaultValue = "true")
     public boolean      behavior_allow_special;
-    /** @since ArkPets 1.0 */ @JSONField(defaultValue = "true")
+    /** Whether the pet can walk. @since ArkPets 1.0 */ @JSONField(defaultValue = "true")
     public boolean      behavior_allow_walk;
-    /** @since ArkPets 3.11 */ @JSONField(defaultValue = "1")
+    /** In how many situations the pet turns to follow the cursor: 0 never, higher values add more situations. @since ArkPets 3.11 */ @JSONField(defaultValue = "1")
     public int          behavior_direction_switching;
-    /** @since ArkPets 1.6 */ @JSONField(defaultValue = "true")
+    /** Whether pets push each other away when they overlap. @since ArkPets 1.6 */ @JSONField(defaultValue = "true")
     public boolean      behavior_do_peer_repulsion;
-    /** @since ArkPets 3.9 */ @JSONField(defaultValue = "30.0")
+    /** The walking speed, in pixels per second. @since ArkPets 3.9 */ @JSONField(defaultValue = "30.0")
     public float        behavior_walk_speed;
-    /** @since ArkPets 3.3 */ @JSONField(defaultValue = "#00000000")
+    /** The background color of the window, as #RRGGBBAA. @since ArkPets 3.3 */ @JSONField(defaultValue = "#00000000")
     public String       canvas_color;
-    /** @since ArkPets 3.8 */ @JSONField(defaultValue = "0.8")
+    /** The fraction of the sampled frames whose visible part the window of each stage must fit. @since ArkPets 3.8 */ @JSONField(defaultValue = "0.8")
     public float        canvas_coverage;
-    /** @since ArkPets 3.8 */ @JSONField(defaultValue = "4")
+    /** How many frames apart the frames are sampled when the window size of each stage is computed. @since ArkPets 3.8 */ @JSONField(defaultValue = "4")
     public int          canvas_sampling_interval;
-    /** @since ArkPets 2.0 */ @JSONField()
+    /** The directory of the chosen model, relative to the working directory. @since ArkPets 2.0 */ @JSONField()
     public String       character_asset;
-    /** @since ArkPets 3.5 */ @JSONField()
+    /** The models the user marked as favorite. @since ArkPets 3.5 */ @JSONField()
     public JSONObject   character_favorites;
-    /** @since ArkPets 2.2 */ @JSONField()
+    /** The files of the chosen model, by extension. @since ArkPets 2.2 */ @JSONField()
     public JSONObject   character_files;
-    /** @since ArkPets 2.0 */ @JSONField()
+    /** The name of the chosen model, shown in the tray menu. @since ArkPets 2.0 */ @JSONField()
     public String       character_label;
-    /** @since ArkPets 1.0 */ @JSONField(defaultValue = "60")
+    /** The target frame rate. @since ArkPets 1.0 */ @JSONField(defaultValue = "60")
     public int          display_fps;
-    /** @since ArkPets 1.0 */ @JSONField(defaultValue = "0")
+    /** The height kept free at the bottom of the screen (e.g. for the taskbar), in pixels. @since ArkPets 1.0 */ @JSONField(defaultValue = "0")
     public int          display_margin_bottom;
-    /** @since ArkPets 2.1 */ @JSONField(defaultValue = "true")
+    /** Whether the pet can move to the other monitors. @since ArkPets 2.1 */ @JSONField(defaultValue = "true")
     public boolean      display_multi_monitors;
-    /** @since ArkPets 1.0 */ @JSONField(defaultValue = "1.0")
+    /** The scale of the pet. @since ArkPets 1.0 */ @JSONField(defaultValue = "1.0")
     public float        display_scale;
-    /** @since ArkPets 3.9 */ @JSONField() @PrivacyField()
+    /** The MirrorChyan CDK, stored encrypted, see {@link #getMcCdk()}. @since ArkPets 3.9 */ @JSONField() @PrivacyField()
     public String       download_mc_cdk;
-    /** @since ArkPets 3.9 */ @JSONField(defaultValue = "false")
+    /** Whether to lower the frame rate while the user leaves the pet alone. @since ArkPets 3.9 */ @JSONField(defaultValue = "false")
     public boolean      eco_mode;
-    /** @since ArkPets 3.13 */ @JSONField(defaultValue = "true")
+    /** Whether to send anonymous usage and crash reports. @since ArkPets 3.13 */ @JSONField(defaultValue = "true")
     public boolean      enable_telemetry;
-    /** @since ArkPets 3.2 */ @JSONField(defaultValue = "0.2")
+    /** The initial horizontal position, as a fraction of the screen width. @since ArkPets 3.2 */ @JSONField(defaultValue = "0.2")
     public float        initial_position_x;
-    /** @since ArkPets 3.2 */ @JSONField(defaultValue = "0.2")
+    /** The initial vertical position, as a fraction of the screen height. @since ArkPets 3.2 */ @JSONField(defaultValue = "0.2")
     public float        initial_position_y;
-    /** @since ArkPets 3.14 */ @JSONField(defaultValue = "es")
+    /** The language of the launcher. @since ArkPets 3.14 */ @JSONField(defaultValue = "es")
     public String       launcher_language;
-    /** @since ArkPets 3.0 */ @JSONField(defaultValue = "true")
+    /** Whether closing the launcher also closes the pets. @since ArkPets 3.0 */ @JSONField(defaultValue = "true")
     public boolean      launcher_solid_exit;
-    /** @since ArkPets 2.0 */ @JSONField(defaultValue = "INFO")
+    /** The lowest level of the messages written to the log. @since ArkPets 2.0 */ @JSONField(defaultValue = "INFO")
     public String       logging_level;
-    /** @since ArkPets 3.3 */ @JSONField(defaultValue = "0.75")
+    /** The opacity of the pet in transparent (click-through) mode. @since ArkPets 3.3 */ @JSONField(defaultValue = "0.75")
     public float        opacity_dim;
-    /** @since ArkPets 3.3 */ @JSONField(defaultValue = "1.0")
+    /** The opacity of the pet in normal mode. @since ArkPets 3.3 */ @JSONField(defaultValue = "1.0")
     public float        opacity_normal;
-    /** @since ArkPets 2.2 */ @JSONField(defaultValue = "800.0")
+    /** The gravity, in pixels per second squared. @since ArkPets 2.2 */ @JSONField(defaultValue = "800.0")
     public float        physic_gravity_acc;
-    /** @since ArkPets 2.2 */ @JSONField(defaultValue = "100.0")
+    /** The deceleration in the air, in pixels per second squared. @since ArkPets 2.2 */ @JSONField(defaultValue = "100.0")
     public float        physic_air_friction_acc;
-    /** @since ArkPets 2.2 */ @JSONField(defaultValue = "500.0")
+    /** The deceleration on the ground, in pixels per second squared. @since ArkPets 2.2 */ @JSONField(defaultValue = "500.0")
     public float        physic_static_friction_acc;
-    /** @since ArkPets 2.2 */ @JSONField(defaultValue = "1000.0")
+    /** The highest horizontal speed, in pixels per second. @since ArkPets 2.2 */ @JSONField(defaultValue = "1000.0")
     public float        physic_speed_limit_x;
-    /** @since ArkPets 2.2 */ @JSONField(defaultValue = "1000.0")
+    /** The highest vertical speed, in pixels per second. @since ArkPets 2.2 */ @JSONField(defaultValue = "1000.0")
     public float        physic_speed_limit_y;
-    /** @since ArkPets 3.5 */ @JSONField(defaultValue = "0.3")
+    /** The duration of the blend between two animations, in seconds. @since ArkPets 3.5 */ @JSONField(defaultValue = "0.3")
     public float        render_animation_mixture;
-    /** @since ArkPets 3.8 */ @JSONField(defaultValue = "true")
+    /** Whether to use mipmaps, which make a scaled-down pet smoother. @since ArkPets 3.8 */ @JSONField(defaultValue = "true")
     public boolean      render_enable_mipmap;
-    /** @since ArkPets 3.3 */ @JSONField(defaultValue = "1")
+    /** When to draw the outline, see {@link RenderOutline}. @since ArkPets 3.3 */ @JSONField(defaultValue = "1")
     public int          render_outline;
-    /** @since ArkPets 3.3 */ @JSONField(defaultValue = "#FFFF00FF")
+    /** The color of the outline, as #RRGGBBAA. @since ArkPets 3.3 */ @JSONField(defaultValue = "#FFFF00FF")
     public String       render_outline_color;
-    /** @since ArkPets 3.9 */ @JSONField(defaultValue = "3")
+    /** When to draw the emphasized outline, see {@link RenderOutline}. @since ArkPets 3.9 */ @JSONField(defaultValue = "3")
     public int          render_outline_emphasis;
-    /** @since ArkPets 3.9 */ @JSONField(defaultValue = "#FFBB00FF")
+    /** The color of the emphasized outline, as #RRGGBBAA. @since ArkPets 3.9 */ @JSONField(defaultValue = "#FFBB00FF")
     public String       render_outline_emphasis_color;
-    /** @since ArkPets 3.3 */ @JSONField(defaultValue = "2.0")
+    /** The width of the outline, in pixels. @since ArkPets 3.3 */ @JSONField(defaultValue = "2.0")
     public float        render_outline_width;
-    /** @since ArkPets 3.12 */@JSONField(defaultValue = "true")
+    /** Whether to use the high quality shader. @since ArkPets 3.12 */@JSONField(defaultValue = "true")
     public boolean      render_shader_high_quality;
-    /** @since ArkPets 3.6 */ @JSONField(defaultValue = "#000000BB")
+    /** The color of the shadow, as #RRGGBBAA. @since ArkPets 3.6 */ @JSONField(defaultValue = "#000000BB")
     public String       render_shadow_color;
-    /** @since ArkPets 3.5 */ @JSONField(defaultValue = "0.3")
+    /** The duration of the window transitions, in seconds. @since ArkPets 3.5 */ @JSONField(defaultValue = "0.3")
     public float        transition_duration;
-    /** @since ArkPets 3.5 */ @JSONField(defaultValue = "EASE_OUT_CUBIC")
+    /** The easing function of the window transitions, see {@link EasingFunction}. @since ArkPets 3.5 */ @JSONField(defaultValue = "EASE_OUT_CUBIC")
     public String       transition_type;
-    /** @since ArkPets 3.7 */ @JSONField() @PrivacyField()
+    /** The announcements the user has read. @since ArkPets 3.7 */ @JSONField() @PrivacyField()
     public JSONObject   user_announcement_read;
-    /** @since ArkPets 3.2 */ @JSONField(defaultValue = "true")
+    /** Whether to hide the pet windows from the taskbar. @since ArkPets 3.2 */ @JSONField(defaultValue = "true")
     public boolean      window_style_toolwindow;
-    /** @since ArkPets 3.2 */ @JSONField(defaultValue = "true")
+    /** Whether the pet windows stay above the other windows. @since ArkPets 3.2 */ @JSONField(defaultValue = "true")
     public boolean      window_style_topmost;
 
     private ArkConfig() {
@@ -238,7 +241,10 @@ public class ArkConfig implements Serializable {
         return null;
     }
 
-    /** @see EasingFunction
+    /** Parses the name of an easing function.
+     * @param string The name, e.g. {@code "EASE_OUT_CUBIC"}.
+     * @return The easing function, or {@link EasingFunction#LINEAR} if the name is unknown.
+     * @see EasingFunction
      */
     public static EasingFunction getEasingFunctionFrom(String string) {
         try {
@@ -249,7 +255,10 @@ public class ArkConfig implements Serializable {
         }
     }
 
-    /** @see Color
+    /** Parses a color written as {@code #RRGGBBAA}.
+     * @param string The color string.
+     * @return The color, or {@link Color#CLEAR} if the string is invalid.
+     * @see Color
      */
     public static Color getGdxColorFrom(String string) {
         Color color;
@@ -262,10 +271,14 @@ public class ArkConfig implements Serializable {
         return color;
     }
 
-    /** @see RenderOutline
+    /** Gets the outline mode of the given ordinal.
+     * @param ordinal The ordinal stored in the config.
+     * @return The mode, or {@link RenderOutline#NEVER} if the ordinal is out of range.
+     * @see RenderOutline
      */
     public static RenderOutline getRenderOutlineFrom(int ordinal) {
-        if (ordinal >= RenderOutline.values().length)
+        // A negative ordinal (e.g. from a hand-edited config) would otherwise throw an exception
+        if (ordinal < 0 || ordinal >= RenderOutline.values().length)
             ordinal = 0;
         return RenderOutline.values()[ordinal];
     }
